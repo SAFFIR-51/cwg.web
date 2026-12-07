@@ -25,6 +25,8 @@ export default function App({ Component, pageProps }) {
   const router = useRouter();
   // 앱 안 창으로 여는 페이지(?app=1)는 머리 · 메뉴 · 바닥글 없이(10-21 번호 만들기 영상)
   if (Component.appBare && router.query.app === '1') return <Component {...pageProps} />;
+  // FOUND 「이 소식 보내기」 보기 전용 페이지(12-07) — 앱 화면을 따른다. 사이트 머리 · 메뉴 · 바닥글 없음
+  if (Component.bare) return <Component {...pageProps} />;
   return (
     <Layout>
       <Component {...pageProps} />

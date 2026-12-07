@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["9B7ZLD26X8.com.cwg.fulif"],
+        "components": [
+          { "/": "/found/*", "comment": "FOUND 이 소식 보내기 — 소식 · 한눈에 · 업종 목록" },
+          { "/": "/one-more/*", "comment": "풀리가 찾은 한 번 더" }
+        ]
+      }
+    ]
+  }
+}
