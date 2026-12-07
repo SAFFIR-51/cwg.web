@@ -1,11 +1,11 @@
-// 「풀리가 찾은 한 번 더」 웹 보기(2026-12-07 적용안 ⑥ · 9) — fulif.io/one-more/002
+// 「풀리가 찾은 한 번 더」 웹 보기(2026-12-07 적용안 ⑥ · 9) — fulif.io/one-more/3 (월 · 수 · 금, 12-08 Final)
 //
 // 카드 편은 넘겨 보고, 영상 편은 소리 없이 시작(「눌러서 소리 켜기」). 공식 바로 가기는 마지막 장 ·
 // 영상 끝난 뒤에. 아래 「다른 편도 짧게 볼 수 있어요」 · 「풀리프 앱에서 더 보기」.
 import { useEffect, useRef, useState } from 'react';
 import Seo from '../../components/Seo';
 import { AppCta, Badge, FoundShell, NotFound, SeriesName } from '../../components/FoundBare';
-import { SERIES_KIND, apiGet, logEvent, md, media } from '../../lib/found';
+import { SERIES_KIND, apiGet, buttonHref, logEvent, md, media } from '../../lib/found';
 
 export async function getServerSideProps({ params, res }) {
   const vol = parseInt(params.vol, 10);
@@ -102,7 +102,7 @@ export default function OneMorePage({ item, others }) {
 
         <div className="mt-4 flex items-center gap-2">
           <Badge tone={KIND_TONE[item.kind]}>{SERIES_KIND[item.kind]}</Badge>
-          <span className="text-[13px] text-[#8B95A1]">VOL. {item.vol_label} · {date}</span>
+          <span className="text-[13px] text-[#8B95A1]">Vol.{item.vol} · {date}</span>
         </div>
         <h1 className="mt-2 text-[22px] font-extrabold">{item.title}</h1>
         {item.source_text && <p className="mt-1 text-[12px] text-[#8B95A1]">{item.source_text}</p>}
@@ -111,6 +111,7 @@ export default function OneMorePage({ item, others }) {
           <div className="mt-5 space-y-2.5">
             {item.buttons.map((b, i) => (
               <a key={b.url} href={b.url} target="_blank" rel="noreferrer"
+                onClick={(e) => { const h = buttonHref(b); if (h !== b.url) { e.preventDefault(); window.open(h, '_blank'); } }}
                 className={`block rounded-xl border-2 border-[#1B64DA] py-3.5 text-center text-[16px] font-bold ${i === 0 ? 'bg-[#1B64DA] text-white' : 'text-[#1B64DA]'}`}>
                 {b.label} ›
               </a>
@@ -127,8 +128,8 @@ export default function OneMorePage({ item, others }) {
           <p className="text-[16px] font-bold">다른 편도 짧게 볼 수 있어요</p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             {others.map((o) => (
-              <a key={o.vol} href={`/one-more/${o.vol_label}`} className="truncate rounded-xl bg-[#F2F4F6] px-3 py-3 text-center text-[14px]">
-                VOL. {o.vol_label} {o.title}
+              <a key={o.vol} href={`/one-more/${o.vol}`} className="truncate rounded-xl bg-[#F2F4F6] px-3 py-3 text-center text-[14px]">
+                Vol.{o.vol} {o.title}
               </a>
             ))}
             <button type="button" onClick={() => import('../../lib/found').then((m) => m.openInApp('/one-more', { type: 'SERIES', key: item.vol }))}
@@ -142,7 +143,7 @@ export default function OneMorePage({ item, others }) {
           title={<SeriesName />}
           desc="다음 이야기도, 풀리프 FOUND에서"
           button="풀리프 앱에서 더 보기"
-          path={`/one-more/${item.vol_label}`}
+          path={`/one-more/${item.vol}`}
           target={{ type: 'SERIES', key: item.vol }}
         />
       </FoundShell>
