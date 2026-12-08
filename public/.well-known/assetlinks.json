@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.cwg.fulif",
+      "sha256_cert_fingerprints": [
+        "2F:1E:BD:DC:41:84:2B:F5:5C:2C:0C:2D:51:0E:8A:E2:9B:9F:0E:4B:F5:E5:21:4A:1E:B1:01:33:C5:BB:CA:29"
+      ]
+    }
+  }
+]
