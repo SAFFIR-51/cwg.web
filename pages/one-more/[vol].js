@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Seo from '../../components/Seo';
 import { AppCta, Badge, FoundShell, NotFound, SeriesName } from '../../components/FoundBare';
-import { SERIES_KIND, apiGet, buttonHref, logEvent, md, media } from '../../lib/found';
+import { SERIES_KIND, apiGet, buttonHref, kstDay, logEvent, md, media } from '../../lib/found';
 
 export async function getServerSideProps({ params, res }) {
   const vol = parseInt(params.vol, 10);
@@ -38,7 +38,7 @@ export default function OneMorePage({ item, others }) {
   const isVideo = item.format === 'VIDEO';
   const cards = item.cards || [];
   const reached = isVideo ? ended : page >= cards.length - 1;
-  const date = item.publish_at ? md(item.publish_at.slice(0, 10)) : '';
+  const date = item.publish_at ? md(kstDay(item.publish_at)) : '';
 
   const onScroll = () => {
     const el = track.current;
