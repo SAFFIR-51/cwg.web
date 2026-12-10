@@ -139,7 +139,8 @@ function AreaPage({ data, slug }) {
     const t = w.fuel.trend;
     rows.push({
       cat: 'gas', name: '주유',
-      badge: t === 'DOWN' ? ['내렸어요 ↓', 'green'] : t === 'UP' ? ['올랐어요 ↑', 'red'] : t === 'SAME' ? ['그대로', 'gray'] : null,
+      // 지난주 값이 없을 때도 「그대로」 — 기획 「그 외 그대로」(12-10)
+      badge: t === 'DOWN' ? ['내렸어요 ↓', 'green'] : t === 'UP' ? ['올랐어요 ↑', 'red'] : ['그대로', 'gray'],
       line: t === 'DOWN' ? `지난주보다 평균 ${Math.abs(w.fuel.delta)}원 내렸어요`
         : t === 'UP' ? `지난주보다 평균 ${Math.abs(w.fuel.delta)}원 올랐어요`
           : t === 'SAME' ? '지난주와 비슷해요' : `이번 주 평균 ${won(w.fuel.avg)}원이에요`,
