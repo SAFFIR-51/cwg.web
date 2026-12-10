@@ -10,7 +10,7 @@ import { useEffect } from 'react';
 import Seo from '../../components/Seo';
 import Icon from '../../components/Icon';
 import { AppCta, Badge, Card, FoundShell, Label, NotFound } from '../../components/FoundBare';
-import { CAT_LABEL, apiGet, logEvent, md, pickHeadline, pickSubline, weekLabel, won } from '../../lib/found';
+import { CAT_LABEL, apiGet, areaRows, logEvent, md, pickHeadline, pickSubline, weekLabel, won } from '../../lib/found';
 
 export async function getServerSideProps({ params, query, res }) {
   const seg = params.slug || [];
@@ -186,25 +186,7 @@ function AreaPage({ data, slug }) {
   const fuel = data.fuel_box;
   const label = a.label;
   const og = `/api/og/found?type=area&slug=${slug}&w=${data.week_start}`;
-  const rows = [];
-  if (w?.fuel) {
-    const t = w.fuel.trend;
-    rows.push({
-      cat: 'gas', name: '주유',
-      // 지난주 값이 없을 때도 「그대로」 — 기획 「그 외 그대로」(12-10)
-      badge: t === 'DOWN' ? ['내렸어요 ↓', 'green'] : t === 'UP' ? ['올랐어요 ↑', 'red'] : ['그대로', 'gray'],
-      line: t === 'DOWN' ? `지난주보다 평균 ${Math.abs(w.fuel.delta)}원 내렸어요`
-        : t === 'UP' ? `지난주보다 평균 ${Math.abs(w.fuel.delta)}원 올랐어요`
-          : t === 'SAME' ? '지난주와 비슷해요' : `이번 주 평균 ${won(w.fuel.avg)}원이에요`,
-    });
-  }
-  // 편의점 행사는 달 단위다(12-10) — 「이번 달」
-  if (w?.cvs) rows.push({ cat: 'cvs', name: '편의점', badge: w.cvs.level === 'MANY' ? ['많아요', 'blue'] : ['보통', 'gray'], line: `이번 달 1+1 · 2+1 음료가 ${w.cvs.drinks}개 있어요` });
-  if (w?.culture?.free) rows.push({ cat: 'culture', name: '문화·전시', badge: [`무료 ${w.culture.free}`, 'gold'], line: `무료로 즐길 수 있는 것이 ${w.culture.free}개 있어요` });
-  if (w?.movie?.count) {
-    const soon = w.movie.ending_this_week > 0;
-    rows.push({ cat: 'movie', name: '영화관', badge: soon ? ['곧 마감', 'red'] : [`진행 중 ${w.movie.count}`, 'gray'], line: soon ? '이벤트가 이번 주에 끝나요. 서두르세요' : `이벤트 ${w.movie.count}개가 진행 중이에요` });
-  }
+  const rows = areaRows(w);
   const summary = rows.map((r) => `${r.name} ${r.badge ? r.badge[0].replace(/ [↓↑]/, '') : ''}`.trim()).join(' · ');
 
   return (
