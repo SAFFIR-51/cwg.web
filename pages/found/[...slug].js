@@ -126,8 +126,6 @@ function ItemPage({ item }) {
 
 // ── 이번 주 {동} 한눈에 ─────────────────────────────────────
 
-const CAT_ICON = { gas: 'local_gas_station', cvs: 'storefront', culture: 'music_note', movie: 'confirmation_number' };
-
 function AreaPage({ data, slug }) {
   useOpen('AREA', slug);
   if (!data || !data.area) return <NotFound />;
@@ -187,7 +185,7 @@ function AreaPage({ data, slug }) {
         {rows.length > 0 && (
           <Card className="mt-3 px-5">
             {rows.map((r, i) => (
-              <Row key={r.cat} first={i === 0} href={`/found/${slug}/${r.cat}`} icon={CAT_ICON[r.cat]} title={r.name}
+              <Row key={r.cat} first={i === 0} href={`/found/${slug}/${r.cat}`} title={r.name}
                 badge={r.badge && <Badge tone={r.badge[1]}>{r.badge[0]}</Badge>} line={r.line} />
             ))}
           </Card>
