@@ -203,7 +203,7 @@ function AreaPage({ data, slug }) {
           title="우리 동네는 어떨까요?"
           desc="관심 지역을 바꾸면 우리 동네 한눈에가 나와요"
           button="풀리프 앱에서 우리 동네 보기"
-          path="/found"
+          path="/found/region"
           target={{ type: 'AREA', key: slug }}
         />
       </FoundShell>
