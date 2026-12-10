@@ -4,7 +4,8 @@
 // 영상 끝난 뒤에. 아래 「다른 편도 짧게 볼 수 있어요」 · 「풀리프 앱에서 더 보기」.
 import { useEffect, useRef, useState } from 'react';
 import Seo from '../../components/Seo';
-import { AppCta, Badge, FoundShell, NotFound, SeriesName } from '../../components/FoundBare';
+import Icon from '../../components/Icon';
+import { AppCta, Badge, Card, FoundShell, NotFound, SeriesName } from '../../components/FoundBare';
 import { SERIES_KIND, apiGet, buttonHref, kstDay, logEvent, md, media } from '../../lib/found';
 
 export async function getServerSideProps({ params, res }) {
@@ -18,7 +19,7 @@ export async function getServerSideProps({ params, res }) {
   return { props: { item: item || null, others: (list?.items || []).filter((x) => x.vol !== vol).slice(0, 2) } };
 }
 
-const KIND_TONE = { TIP: 'green', PERSON: 'orange', FIND: 'sky' };
+const KIND_TONE = { TIP: 'green', PERSON: 'orange', FIND: 'blue' };
 
 export default function OneMorePage({ item, others }) {
   const [page, setPage] = useState(0);
@@ -49,9 +50,10 @@ export default function OneMorePage({ item, others }) {
   return (
     <>
       <Seo title={`${item.title} · 풀리가 찾은 한 번 더`} description={(item.summary || '').replace(/\n/g, ' ')} image={media(item.poster_url) || undefined} />
-      <FoundShell label="풀리가 찾은 한 번 더">
+      <FoundShell label="풀리가 찾은 한 번 더" side={`Vol.${item.vol}${date ? ` · ${date}` : ''}`}>
+        <div className="mt-6" />
         {isVideo ? (
-          <div className="relative overflow-hidden rounded-2xl bg-black">
+          <div className="relative overflow-hidden rounded-[20px] bg-black">
             <video
               ref={video}
               src={media(item.video_url)}
@@ -81,12 +83,12 @@ export default function OneMorePage({ item, others }) {
               </button>
             )}
             <div className="absolute inset-x-0 bottom-0 h-1 bg-white/20">
-              <div className="h-full bg-[#0E8A4F]" style={{ width: `${Math.min(100, progress * 100)}%` }} />
+              <div className="h-full bg-[#246BFE]" style={{ width: `${Math.min(100, progress * 100)}%` }} />
             </div>
           </div>
         ) : (
           <>
-            <div ref={track} onScroll={onScroll} className="flex snap-x snap-mandatory overflow-x-auto rounded-2xl [scrollbar-width:none]">
+            <div ref={track} onScroll={onScroll} className="flex snap-x snap-mandatory overflow-x-auto rounded-[20px] border border-[#E5EAF1] bg-white [scrollbar-width:none]">
               {cards.map((c, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img key={c} src={media(c)} alt={`${item.title} ${i + 1}/${cards.length}`} className="w-full shrink-0 snap-center" />
@@ -94,49 +96,61 @@ export default function OneMorePage({ item, others }) {
             </div>
             <div className="mt-3 flex justify-center gap-2">
               {cards.map((c, i) => (
-                <span key={c} className={`h-2 w-2 rounded-full ${i === page ? 'bg-[#0E8A4F]' : 'bg-[#D1D6DB]'}`} />
+                <span key={c} className={`h-2 w-2 rounded-full ${i === page ? 'bg-[#246BFE]' : 'bg-[#D1D6DB]'}`} />
               ))}
             </div>
           </>
         )}
 
-        <div className="mt-4 flex items-center gap-2">
+        <div className="mt-6 flex items-center gap-2">
           <Badge tone={KIND_TONE[item.kind]}>{SERIES_KIND[item.kind]}</Badge>
           <span className="text-[13px] text-[#8B95A1]">Vol.{item.vol} · {date}</span>
         </div>
-        <h1 className="mt-2 text-[22px] font-extrabold">{item.title}</h1>
-        {item.source_text && <p className="mt-1 text-[12px] text-[#8B95A1]">{item.source_text}</p>}
+        <h1 className="mt-3 text-[28px] font-extrabold leading-[1.3] tracking-[-0.05em] md:text-[34px]">{item.title}</h1>
+        {item.summary && <p className="mt-2 text-[16px] text-[#4E5968]">{item.summary.replace(/\n/g, ' ')}</p>}
+        {item.source_text && <p className="mt-3 border-t border-[#EEF1F5] pt-3 text-[13px] text-[#8B95A1]">{item.source_text}</p>}
 
         {reached && item.buttons?.length > 0 && (
-          <div className="mt-5 space-y-2.5">
+          <div className="mt-6 grid gap-2.5">
             {item.buttons.map((b, i) => (
               <a key={b.url} href={b.url} target="_blank" rel="noreferrer"
                 onClick={(e) => { const h = buttonHref(b); if (h !== b.url) { e.preventDefault(); window.open(h, '_blank'); } }}
-                className={`block rounded-xl border-2 border-[#1B64DA] py-3.5 text-center text-[16px] font-bold ${i === 0 ? 'bg-[#1B64DA] text-white' : 'text-[#1B64DA]'}`}>
-                {b.label} ›
+                className={`${i === 0 ? 'btn-primary' : 'btn-secondary'} w-full`}>
+                {b.label} <Icon name="arrow_outward" size={18} />
               </a>
             ))}
           </div>
         )}
         {!reached && item.buttons?.length > 0 && (
-          <p className="mt-4 text-center text-[13px] text-[#8B95A1]">
+          <p className="mt-5 rounded-xl bg-[#ECF3FF] px-4 py-3 text-center text-[14px] font-semibold text-[#246BFE]">
             {isVideo ? '영상이 끝나면 공식 바로 가기가 보여요' : '마지막 장을 넘기면 공식 바로 가기가 보여요'}
           </p>
         )}
 
-        <section className="mt-8">
-          <p className="text-[16px] font-bold">다른 편도 짧게 볼 수 있어요</p>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            {others.map((o) => (
-              <a key={o.vol} href={`/one-more/${o.vol}`} className="truncate rounded-xl bg-[#F2F4F6] px-3 py-3 text-center text-[14px]">
-                Vol.{o.vol} {o.title}
-              </a>
-            ))}
+        <section className="mt-10">
+          <div className="flex items-end justify-between">
+            <h2 className="text-[21px] font-extrabold tracking-[-0.04em]">다른 편도 짧게 볼 수 있어요</h2>
             <button type="button" onClick={() => import('../../lib/found').then((m) => m.openInApp('/one-more', { type: 'SERIES', key: item.vol }))}
-              className="rounded-xl bg-[#F2F4F6] px-3 py-3 text-[14px]">
-              전체 보기
+              className="text-[14px] font-semibold text-[#4E5968]">
+              전체 보기 ›
             </button>
           </div>
+          {others.length > 0 && (
+            <Card className="mt-4 px-5">
+              {others.map((o, i) => (
+                <a key={o.vol} href={`/one-more/${o.vol}`} className={`flex items-center gap-3 py-4 ${i ? 'border-t border-[#EEF1F5]' : ''}`}>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5">
+                      <Badge tone={KIND_TONE[o.kind]}>{SERIES_KIND[o.kind]}</Badge>
+                      <span className="text-[13px] text-[#8B95A1]">Vol.{o.vol}</span>
+                    </span>
+                    <span className="mt-1 block truncate text-[16px] font-bold">{o.title}</span>
+                  </span>
+                  <span className="text-[#B0B8C1]"><Icon name="chevron_right" size={20} /></span>
+                </a>
+              ))}
+            </Card>
+          )}
         </section>
 
         <AppCta
@@ -150,4 +164,3 @@ export default function OneMorePage({ item, others }) {
     </>
   );
 }
-OneMorePage.bare = true;
