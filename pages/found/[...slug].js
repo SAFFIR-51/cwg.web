@@ -66,16 +66,61 @@ function Row({ href, icon, title, badge, line, first }) {
 
 // ── 소식 한 장 ─────────────────────────────────────────────
 
+const FACILITY = { CAR_WASH: '세차', CVS: '편의점', MAINT: '경정비', LPG: 'LPG 충전', KPETRO: '품질인증' };
+const meters = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1)}km` : `${m}m`);
+const mapHref = (q) => `https://map.naver.com/p/search/${encodeURIComponent(q)}`;
+
+// 주유소 — 앱 혜택 상세와 같은 줄(12-10). 상표만 덩그러니 있던 것을 고쳤다.
+function gasRows(item) {
+  const g = item.gas || {};
+  const area = item.dong || item.district || '';
+  const fac = (g.facilities || []).map((f) => FACILITY[f]).filter(Boolean).join(' · ');
+  return [
+    item.brand && ['상표', g.self ? `${item.brand} · 셀프` : item.brand],
+    item.price && ['휘발유', `${won(item.price)}원/L`, true],
+    g.diesel && ['경유', `${won(g.diesel)}원/L`],
+    g.premium && ['고급휘발유', `${won(g.premium)}원/L`],
+    g.avg && g.gap > 0 && ['동네 평균', `${won(g.avg)}원/L · 리터당 ${won(g.gap)}원 싸요`],
+    g.distance_m > 0 && area && ['거리', `${area} 중심에서 ${meters(g.distance_m)}`],
+    item.address && ['주소', item.address],
+    g.tel && ['전화', <a key="tel" href={`tel:${g.tel.replace(/-/g, '')}`} className="underline">{g.tel}</a>],
+    fac && ['부대시설', fac],
+    g.day && ['기준', `${md(g.day)} 오전 6시 무렵 · 가격은 수시로 바뀌어요`],
+    ['출처', '오피넷(한국석유공사)'],
+  ].filter(Boolean);
+}
+
+function gasDesc(item) {
+  const g = item.gas || {};
+  const area = item.dong || item.district || '우리 동네';
+  if (!(g.gap > 0 && g.stations)) return '';
+  return `${area} 주유소 ${g.stations}곳 중 오늘 가장 싼 곳이에요. 평균보다 리터당 ${won(g.gap)}원 싸서, 가득(${g.liters || 40}L) 넣으면 약 ${won(g.save || g.gap * 40)}원 아낄 수 있어요.`;
+}
+
+// 공연 · 행사 — 언제 · 어디서 · 누가 · 얼마
+function eventRows(item) {
+  const from = item.valid_from;
+  const until = item.valid_until;
+  const period = from && until && from !== until ? `${md(from)} ~ ${md(until)}` : md(from || until);
+  const place = (item.description || '').trim();
+  return [
+    period && ['기간', period],
+    place && ['장소', place],
+    item.address && item.address !== place && ['주소', item.address],
+    item.audience && ['대상', item.audience],
+    item.discount_text && ['요금', item.discount_text],
+    item.org_name && item.org_name !== item.source_label && ['주최', item.org_name],
+    item.source_label && ['출처', item.source_label],
+  ].filter(Boolean);
+}
+
 function ItemPage({ item }) {
   useOpen('PICK', item?.benefit_id);
   if (!item) return <NotFound />;
   const gas = item.reason === 'GAS' || item.category === 'GAS';
-  const rows = [
-    !gas && item.valid_from && ['일시', md(item.valid_from)],
-    (item.address || (gas && item.brand)) && ['장소', item.address || item.brand],
-    !gas && item.valid_until && ['신청', `${md(item.valid_until)}까지${item.audience ? `, ${item.audience}` : ''}`],
-    item.source_label && ['출처', item.source_label],
-  ].filter(Boolean);
+  const rows = gas ? gasRows(item) : eventRows(item);
+  const desc = gas ? gasDesc(item) : '';
+  const mapQ = item.address || (gas ? item.title : item.description);
   const og = `/api/og/found?type=pick&id=${item.benefit_id}`;
   const when = !gas && (item.valid_from || item.valid_until);
   return (
@@ -88,6 +133,7 @@ function ItemPage({ item }) {
         </h1>
         {when && <p className="mt-3 text-[17px] font-bold text-[#246BFE]">{md(when)}</p>}
         {pickSubline(item) && <p className="mt-1 text-[16px] text-[#4E5968]">{pickSubline(item)}</p>}
+        {desc && <p className="mt-4 text-[15px] leading-[1.65] text-[#333D4B]">{desc}</p>}
 
         {item.closed && (
           <p className="mt-5 rounded-xl bg-[#FDECEC] px-4 py-3 text-[14px] font-bold text-[#E5484D]">마감됐어요</p>
@@ -96,10 +142,10 @@ function ItemPage({ item }) {
         {rows.length > 0 && (
           <Card className="mt-7 px-5">
             <dl>
-              {rows.map(([k, v], i) => (
-                <div key={k} className={`flex gap-6 py-4 text-[15px] ${i ? 'border-t border-[#EEF1F5]' : ''}`}>
-                  <dt className="w-10 shrink-0 text-[#8B95A1]">{k}</dt>
-                  <dd className="font-semibold">{v}</dd>
+              {rows.map(([k, v, accent], i) => (
+                <div key={k} className={`flex gap-5 py-4 text-[15px] ${i ? 'border-t border-[#EEF1F5]' : ''}`}>
+                  <dt className="w-[72px] shrink-0 text-[#8B95A1]">{k}</dt>
+                  <dd className={`min-w-0 break-keep font-semibold ${accent ? 'text-[#246BFE]' : ''}`}>{v}</dd>
                 </div>
               ))}
             </dl>
@@ -109,6 +155,12 @@ function ItemPage({ item }) {
         {!item.closed && item.link_url && (
           <a href={item.link_url} target="_blank" rel="noreferrer" className="btn-primary mt-6 w-full">
             신청하러 가기 <Icon name="arrow_outward" size={18} />
+          </a>
+        )}
+        {mapQ && (
+          <a href={mapHref(mapQ)} target="_blank" rel="noreferrer"
+            className={`${!item.closed && item.link_url ? 'btn-secondary mt-3' : 'btn-primary mt-6'} w-full`}>
+            지도에서 찾기 <Icon name="location_on" size={18} />
           </a>
         )}
 
