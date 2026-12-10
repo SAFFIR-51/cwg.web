@@ -85,7 +85,7 @@ function gasRows(item) {
     item.address && ['주소', item.address],
     g.tel && ['전화', <a key="tel" href={`tel:${g.tel.replace(/-/g, '')}`} className="underline">{g.tel}</a>],
     fac && ['부대시설', fac],
-    g.day && ['기준', `${md(g.day)} 오전 6시 무렵 · 가격은 수시로 바뀌어요`],
+    g.day && ['기준', `${md(g.day)} 기준 · 가격은 수시로 바뀌어요`],
     ['출처', '오피넷(한국석유공사)'],
   ].filter(Boolean);
 }
