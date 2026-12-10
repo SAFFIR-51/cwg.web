@@ -257,8 +257,8 @@ function ListPage({ data, slug, cat }) {
         {count > shown.length && <p className="mt-3 text-center text-[13px] text-[#8B95A1]">… {count - shown.length}개 더</p>}
         <AppCta
           title="마음에 드는 행사, 놓치지 마세요"
-          desc="저장해 두면 끝나기 전에 알려 드려요"
-          button="풀리프 앱에서 저장하기"
+          desc="우리 동네 행사, 앱에서 매주 새로 정리해 드려요"
+          button="풀리프 앱에서 확인하기"
           path={`/found/${slug}/${appCat}`}
           target={{ type: 'CATEGORY', key: `${slug}/${cat}` }}
         />
