@@ -280,7 +280,11 @@ function ListPage({ data, slug, cat }) {
                   <span className="min-w-0">
                     <span className="block truncate text-[16px] font-bold">{b.title}</span>
                     <span className="mt-0.5 block truncate text-[13px] text-[#8B95A1]">
-                      {[b.brand, b.valid_until && (b.closed ? '마감됐어요' : `${md(b.valid_until)}까지`)].filter(Boolean).join(' · ')}
+                      {(cat === 'gas'
+                        // 주유는 동 중심 2km 주유소 중 순위(12-14) — 하루치 값이라 「○일까지」는 뜻이 없다
+                        ? [b.brand, b.rank && (b.rank === 1 ? `${label} 근처에서 가장 싸요` : `${label} 근처 ${b.rank}번째로 싸요`)]
+                        : [b.brand, b.valid_until && (b.closed ? '마감됐어요' : `${md(b.valid_until)}까지`)]
+                      ).filter(Boolean).join(' · ')}
                     </span>
                   </span>
                 </li>
