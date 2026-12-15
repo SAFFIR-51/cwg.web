@@ -92,9 +92,10 @@ function gasRows(item) {
 
 function gasDesc(item) {
   const g = item.gas || {};
-  const area = item.dong || item.district || '우리 동네';
+  // 문장의 동은 회원 생활권(g.area) — 주유소 줄의 동은 실제 동이다(12-15)
+  const area = g.area || item.dong || item.district || '우리 동네';
   if (!(g.gap > 0 && g.stations)) return '';
-  return `${area} 주유소 ${g.stations}곳 중 오늘 가장 싼 곳이에요. 평균보다 리터당 ${won(g.gap)}원 싸서, 가득(${g.liters || 40}L) 넣으면 약 ${won(g.save || g.gap * 40)}원 아낄 수 있어요.`;
+  return `${area} 주유소 ${g.stations}곳 중 오늘 가장 싼 곳이에요. 평균보다 리터당 ${won(g.gap)}원 싸서, ${g.liters || 40}L 넣으면 약 ${won(g.save || g.gap * 40)}원 아낄 수 있어요.`;
 }
 
 // 공연 · 행사 — 언제 · 어디서 · 누가 · 얼마
@@ -207,13 +208,13 @@ function AreaPage({ data, slug }) {
             <Badge>오늘 · {md(fuel.day, false)} 기준</Badge>
             {fuel.big ? (
               <>
-                <p className="mt-3 text-[15px] text-[#4E5968]">{label} 근처에서도 휘발유 가득 넣으면</p>
+                <p className="mt-3 text-[15px] text-[#4E5968]">{label} 근처 주유소끼리도 40L 넣으면</p>
                 <p className="mt-0.5 text-[26px] font-extrabold tracking-[-0.04em] text-[#246BFE]">최대 {won(fuel.diff)}원 차이 나요</p>
               </>
             ) : (
               <p className="mt-3 text-[17px] font-bold">오늘은 {label} 어디서 넣어도 비슷해요</p>
             )}
-            <p className="mt-2 text-[12px] text-[#8B95A1]">{fuel.liters}L 기준 · 매일 아침 새로</p>
+            <p className="mt-2 text-[12px] text-[#8B95A1]">오피넷 가격 · 매일 아침 새로</p>
           </Card>
         )}
 
@@ -281,8 +282,8 @@ function ListPage({ data, slug, cat }) {
                     <span className="block truncate text-[16px] font-bold">{b.title}</span>
                     <span className="mt-0.5 block truncate text-[13px] text-[#8B95A1]">
                       {(cat === 'gas'
-                        // 주유는 동 중심 2km 주유소 중 순위(12-14) — 하루치 값이라 「○일까지」는 뜻이 없다
-                        ? [b.brand, b.rank && (b.rank === 1 ? `${label} 근처에서 가장 싸요` : `${label} 근처 ${b.rank}번째로 싸요`)]
+                        // 주유는 싼 순서 — 순위는 좋은 소식(가장 싼 곳)일 때만, 나머지는 실제 동 이름(12-15)
+                        ? [b.brand, b.rank === 1 ? `${label} 근처에서 가장 싸요` : b.dong]
                         : [b.brand, b.valid_until && (b.closed ? '마감됐어요' : `${md(b.valid_until)}까지`)]
                       ).filter(Boolean).join(' · ')}
                     </span>

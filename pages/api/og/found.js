@@ -85,7 +85,7 @@ function AreaCard({ a }) {
           </div>
           {fuel.big ? (
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <div style={{ display: 'flex', fontSize: 27, color: '#4E5968', marginTop: 14 }}>{label} 근처에서도 휘발유 가득 넣으면</div>
+              <div style={{ display: 'flex', fontSize: 27, color: '#4E5968', marginTop: 14 }}>{label} 근처 주유소끼리도 40L 넣으면</div>
               <div style={{ display: 'flex', fontSize: 40, fontWeight: 700, color: '#246BFE', marginTop: 4 }}>최대 {won(fuel.diff)}원 차이 나요</div>
             </div>
           ) : (
@@ -154,7 +154,7 @@ export default async function handler(req, res) {
     } else if (a?.area) {
       const wk = a.weekly || {};
       const lines = [
-        a.fuel_box?.big && `휘발유 가득 넣으면 최대 ${Number(a.fuel_box.diff).toLocaleString('ko-KR')}원 차이`,
+        a.fuel_box?.big && `40L 넣으면 최대 ${Number(a.fuel_box.diff).toLocaleString('ko-KR')}원 차이`,
         wk.cvs && `편의점 이번 달 1+1 · 2+1 음료 ${wk.cvs.drinks}개`,
         wk.culture?.free && `무료로 즐길 수 있는 것 ${wk.culture.free}개`,
         wk.movie?.ending_this_week && '영화관 이벤트 이번 주 마감',
