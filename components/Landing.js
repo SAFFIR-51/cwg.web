@@ -23,7 +23,7 @@ function Overview() {
       ['티켓', '다녀온 날의 기록이 응모 기회로'],
       ['주유 영수증', '주유한 날의 영수증도 응모 기회로'],
       ['낙첨 번호', '아쉬운 번호가 경품 응모권으로'],
-    ].map(([title, desc]) => <li key={title} className="fulif-detail-tag"><strong>{title}</strong> · {desc}</li>)}</ul><Arrow href="/full-life" label="풀리프 서비스 알아보기" /></div>
+    ].map(([title, desc]) => <li key={title} className="fulif-detail-tag"><strong>{title}</strong><span> · {desc}</span></li>)}</ul><Arrow href="/full-life" label="풀리프 서비스 알아보기" /></div>
   </section>;
 }
 
@@ -37,5 +37,5 @@ export default function Landing() {
   const root = useRef(null);
   useLandingReveal(root);
 
-  return <><Seo /><div ref={root} className="fulif-landing"><HomeHero /><div className="fulif-services"><div className="fulif-page-grid" aria-hidden="true"><i /><i /><i /></div><Overview /><FlowStory /><div className="fulif-after-plus"><PulliStory /><Partners /><StartStory /></div></div></div></>;
+  return <><Seo /><div ref={root} className="fulif-landing"><HomeHero /><div className="fulif-services"><Overview /><FlowStory /><div className="fulif-after-plus"><PulliStory /><Partners /><StartStory /></div></div></div></>;
 }

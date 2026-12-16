@@ -8,8 +8,8 @@ import { openInApp } from '../lib/found';
 
 export function FoundShell({ children, label = '우리 동네 혜택', side }) {
   return (
-    <div className="bg-[#F7F9FC] text-[#182638]">
-      <div className="mx-auto max-w-[640px] px-5 pb-20 pt-8 md:pt-12">
+    <div className="shared-story bg-[#F7F9FC] text-[#182638]">
+      <div className="mx-auto max-w-[720px] px-5 pb-20 pt-8 md:pt-12">
         <div className="flex items-center justify-between gap-3 border-b-[2.5px] border-[#182638] pb-3.5">
           <Link href="/found-ai" className="text-[15px] font-extrabold">FOUND AI · {label}</Link>
           {side && <span className="text-[13px] text-[#8B95A1]">{side}</span>}

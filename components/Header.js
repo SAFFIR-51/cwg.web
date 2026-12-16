@@ -14,10 +14,11 @@ const MENU = [
   { label: '챔피언십', href: '/championship', detail: '내가 만든 번호로, 매주' },
   { label: '멤버십', href: '/membership', detail: 'FULIF+' },
   { label: '풀리 노트', href: '/notes', detail: '풀리가 적어둔 이야기' },
+  { label: '브랜드 파트너', href: '/partners' },
   { label: '다운로드', href: '/download', detail: 'Google Play · App Store' },
 ];
 // 데스크톱 상단 메뉴: 홈 · 다운로드는 로고와 다운로드 버튼이 대신하고, 브랜드 파트너 문의를 둔다.
-const TOP_NAV = [...MENU.slice(1, 6), { label: '브랜드 파트너', href: '/partners' }];
+const TOP_NAV = MENU.filter(({ href }) => href !== '/' && href !== '/download');
 
 export default function Header() {
   const router = useRouter();
@@ -36,7 +37,7 @@ export default function Header() {
   useEffect(() => { setOpen(false); }, [router.asPath]);
 
   useEffect(() => {
-    const desktop = window.matchMedia('(min-width: 768px)');
+    const desktop = window.matchMedia('(min-width: 960px)');
     const closeOnDesktop = () => { if (desktop.matches) setOpen(false); };
     desktop.addEventListener('change', closeOnDesktop);
     return () => desktop.removeEventListener('change', closeOnDesktop);
@@ -74,7 +75,7 @@ export default function Header() {
     </header>
     <dialog id="fulif-menu" ref={dialog} className="fulif-menu" aria-labelledby="fulif-menu-title" onCancel={close} onClose={() => setOpen(false)}>
       <div className="fulif-menu-top"><Link href="/" onClick={close} className="fulif-logo" aria-label="FULIF 홈"><BrandLogo tone="black" tagline /></Link><button className="fulif-menu-close" onClick={close} aria-label="전체 메뉴 닫기"><Icon name="close" size={28} /></button></div>
-      <div className="fulif-menu-content"><p id="fulif-menu-title">생활의 가치를, 한 번 더.</p><nav aria-label="전체 메뉴">{MENU.map(item => <Link key={item.label} href={item.href} onClick={close}><span><strong>{item.label}</strong><small>{item.detail}</small></span></Link>)}</nav><Link className="fulif-menu-start" href="/download" onClick={close}>풀리프 시작하기 <Icon name="arrow_outward" size={22} /></Link></div>
+      <div className="fulif-menu-content"><p id="fulif-menu-title">생활의 가치를, 한 번 더.</p><nav aria-label="전체 메뉴">{MENU.map(item => <Link key={item.label} href={item.href} onClick={close}><span><strong>{item.label}</strong>{item.detail && <small>{item.detail}</small>}</span></Link>)}</nav><Link className="fulif-menu-start" href="/download" onClick={close}>풀리프 시작하기 <Icon name="arrow_outward" size={22} /></Link></div>
     </dialog>
   </>;
 }

@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react';
+import Image from 'next/image';
 import { Gift, Film, TrainFront, Plane, Volleyball, Music2, Sparkles, ScanLine, Check } from 'lucide-react';
 import { AppStoreBadge, GooglePlayBadge } from './StoreBadges';
 import { OPEN_LABEL } from '../lib/site';
 
 /* 첫 화면 — 「채워지는 하루」 움직이는 카드(11-23 요청).
    가운데 원에 물이 8초 동안 차올라 그대로 머물고, 물결은 계속 잔잔하게 흐른다.
-   전부 HTML · CSS(styles/home-hero.css) — 영상 · 그림 파일 없이 transform · opacity 만 움직인다.
-   움직이는 카드는 장식이라 통째로 aria-hidden, 읽히는 글은 오른쪽(휴대폰은 아래) 글 묶음의 h1 · p 다. */
+   구체와 종이 카드는 CSS로 만들고 풀리는 기존 브랜드 이미지를 쓴다.
+   움직이는 카드는 장식이라 통째로 aria-hidden, 읽히는 글은 본문의 h1 · p 다. */
 
 const TICKET_KINDS = [
   ['영화', Film], ['기차', TrainFront], ['항공권', Plane],
@@ -25,6 +26,7 @@ function Stage() {
     <div className="fh-stage">
       <div className="fh-orbit fh-orbit-one" /><div className="fh-orbit fh-orbit-two" />
       <div className="fh-stage-caption"><Sparkles size={14} strokeWidth={1.6} /><span>EVERYDAY, ONCE MORE</span></div>
+      <Image className="fh-friend" src="/mascot/clover_hello.png" alt="" width={240} height={240} sizes="(max-width: 767px) 32vw, 208px" priority />
       <div className="fh-orb-shadow" />
       <div className="fh-orb-shell">
         <div className="fh-orb-halo" />
@@ -111,7 +113,7 @@ export default function HomeHero() {
     const el = root.current;
     if (!el) return;
     const motion = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-    const targets = [...el.querySelectorAll('.fh-orb-shell, .fh-pop, .fh-chip')];
+    const targets = [...el.querySelectorAll('.fh-orb-shell, .fh-pop, .fh-chip, .fh-friend')];
     let frame = 0;
     let bounds = null;
     let pointer = null;
@@ -181,15 +183,15 @@ export default function HomeHero() {
 
   return <section id="intro" ref={root} className="fh" aria-label="풀리프 소개">
     <div className="fh-inner">
-      <Stage />
       <div className="fh-copy">
         <span className="fh-eyebrow">FULIF · 풀리프</span>
-        <h1>생활의 가치를<br /><span className="fh-accent">한 번 더</span></h1>
+        <h1>생활의 가치를<br /><span className="fh-accent">한 번 더<svg aria-hidden="true" viewBox="0 0 52 48" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round"><path d="M6 20 10 5M20 27 35 11M27 41 46 36" /></svg></span></h1>
         <p>쿠폰 · 티켓 · 주유 영수증 · 낙첨 번호까지, <br />일상의 기록을 생활 혜택으로 바꿔주는 AI 리워드 플랫폼</p>
         <p>그냥 지나칠 뻔한 것들을 한곳에 모아 두세요. <br />응모권으로, 포인트로, 내 생활권의 혜택으로 다시 돌아와요.</p>
         <div className="fulif-store-links fh-stores"><GooglePlayBadge /><AppStoreBadge /></div>
         <small className="fh-note">{OPEN_LABEL} · 만 19세 이상 이용할 수 있어요</small>
       </div>
+      <Stage />
     </div>
   </section>;
 }
