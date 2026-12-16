@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import LegalPage from '../components/LegalPage';
+import { OPEN_LABEL, TEST_END_DATE } from '../lib/site';
 import { readLegal } from '../lib/legal';
 import { DEFAULT_CURRENT, TERMS_NEXT, TERMS_PREV, isNextInEffect } from '../lib/terms';
 
@@ -23,7 +24,13 @@ export default function Terms({ prevHtml, nextHtml }) {
           <Link href="/terms/2026-11-30" className="accent">개정 약관 보기 ›</Link>
         </div>
       ) : (
-        <p className="terms-prev-link"><Link href="/terms/2026-10-19" className="accent">이전 약관(2026년 10월 19일 개정) 보기 ›</Link></p>
+        <>
+          <div className="terms-notice" role="note">
+            <p><strong>서비스 오픈 일정 변경 안내</strong></p>
+            <p>테스트 기간은 {TEST_END_DATE}까지이며, 풀리프는 {OPEN_LABEL}합니다.</p>
+          </div>
+          <p className="terms-prev-link"><Link href="/terms/2026-10-19" className="accent">이전 약관(2026년 10월 19일 개정) 보기 ›</Link></p>
+        </>
       )}
     </LegalPage>
   );

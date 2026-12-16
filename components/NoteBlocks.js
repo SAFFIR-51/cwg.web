@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { OPEN_SHORT, OPEN_WEEKDAY, TEST_END_DATE } from '../lib/site';
 import Icon from './Icon';
 import { Phone } from './ui';
 import { AppStoreBadge, GooglePlayBadge } from './StoreBadges';
@@ -32,7 +33,7 @@ function HomeScreen({ badge }) {
 
 function OpenDate() {
   return <div className="note-hero note-hero-open">
-    <div><small>TEST OPEN</small><strong>11월 29일까지</strong><b>테스트 오픈입니다</b><span>오픈 11.30 월요일</span></div>
+    <div><small>TEST OPEN</small><strong>{TEST_END_DATE}까지</strong><b>테스트 오픈입니다</b><span>오픈 {OPEN_SHORT} {OPEN_WEEKDAY}요일</span></div>
     <img src="/mascot/v3/fuli-joy.jpg" alt="" />
   </div>;
 }
