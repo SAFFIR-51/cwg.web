@@ -8,7 +8,7 @@ const nextConfig = {
   // 노트 글을 읽고 뒤로 오면 보던 자리로(QA-11)
   experimental: { scrollRestoration: true },
   // 공유 미리보기 그림(og:image)이 읽는 글꼴 — 배포 묶음에 넣는다(12-07)
-  outputFileTracingIncludes: { '/api/og/found': ['./assets/og/**'] },
+  outputFileTracingIncludes: { '/api/og/found': ['./assets/og/**'], '/api/og/clover': ['./assets/og/**'] },
   async headers() {
     // iOS 유니버설 링크 — 「이 소식 보내기」 링크를 앱의 같은 화면으로(12-07)
     return [
