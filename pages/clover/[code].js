@@ -133,7 +133,8 @@ export default function CloverCard({ card, code }) {
         <meta name="theme-color" content="#0B1324" />
       </Head>
       <main className="fixed inset-0 flex items-center justify-center bg-[#05080F]">
-        <div className="relative h-full max-h-[100dvh] overflow-hidden" style={{ aspectRatio: '9 / 16', maxWidth: '100vw' }}>
+        {/* 휴대폰(세로가 더 긴 화면)은 폭에, 넓은 화면은 높이에 맞춘다 — 카드가 잘리지 않게 */}
+        <div className="relative overflow-hidden" style={{ aspectRatio: '9 / 16', width: 'min(100vw, calc(100dvh * 9 / 16))' }}>
           {/* 완성 그림 — 길게 눌러 저장하면 글자가 얹힌 카드가 저장된다 */}
           <img
             src={done ? full : media(card.image_url)}
