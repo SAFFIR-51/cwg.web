@@ -188,6 +188,12 @@ export default function CloverCard({ card, code }) {
   // 글자를 얹은 완성 그림(og)이 다 받아졌나 — 받기 전에는 따로 띄운 글자를 그대로 둔다(느린 휴대폰에서 글자가 비지 않게)
   const [ogReady, setOgReady] = useState(false);
   const shown = done && ogReady;
+  // 캐시에서 먼저 받아진 그림은 onLoad 가 붙기 전에 끝나 있다(서버에서 그린 페이지) — 붙은 뒤 한 번 더 본다
+  const ogRef = useRef(null);
+  useEffect(() => {
+    const el = ogRef.current;
+    if (el && el.complete && el.naturalWidth > 0) setOgReady(true);
+  }, []);
 
   useEffect(() => {
     // 연 횟수만 센다(누가 열었는지는 남기지 않는다)
@@ -264,7 +270,7 @@ export default function CloverCard({ card, code }) {
               )}
               {/* 완성 뒤 — 글자가 얹힌 카드 한 장(길게 눌러 저장하면 이 그림이 저장된다) */}
               <img src={full} alt={title} className="absolute inset-0 h-full w-full select-none object-cover"
-                onLoad={() => setOgReady(true)}
+                ref={ogRef} onLoad={() => setOgReady(true)}
                 style={{ opacity: shown ? 1 : 0, transition: 'opacity 1s ease' }} />
             </>
           ) : (
@@ -288,7 +294,7 @@ export default function CloverCard({ card, code }) {
           <Particles seed={card.seed} kind={parts ? parts.particle : card.particle} />
           {/* 연출 중에는 글자를 따로 띄운다 — 완성 뒤에는 그림 안의 글자로 바뀐다 */}
           {/* 첫 버전도 완성 그림을 미리 받아 둔다 — 받은 뒤에 바꾼다 */}
-          {!parts && <img src={full} alt="" aria-hidden="true" className="hidden" onLoad={() => setOgReady(true)} />}
+          {!parts && <img ref={ogRef} src={full} alt="" aria-hidden="true" className="hidden" onLoad={() => setOgReady(true)} />}
           {!shown && (
             <div className="pointer-events-none absolute inset-x-0 flex flex-col items-center" style={{ top: '15.6%' }}>
               <div
