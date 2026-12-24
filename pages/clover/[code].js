@@ -185,6 +185,9 @@ export default function CloverCard({ card, code }) {
   const [stage, setStage] = useState(0);
   const [done, setDone] = useState(false);
   const [footer, setFooter] = useState(false);
+  // 글자를 얹은 완성 그림(og)이 다 받아졌나 — 받기 전에는 따로 띄운 글자를 그대로 둔다(느린 휴대폰에서 글자가 비지 않게)
+  const [ogReady, setOgReady] = useState(false);
+  const shown = done && ogReady;
 
   useEffect(() => {
     // 연 횟수만 센다(누가 열었는지는 남기지 않는다)
@@ -253,7 +256,7 @@ export default function CloverCard({ card, code }) {
                 <img src={media(parts.deco)} alt="" className="absolute inset-0 h-full w-full select-none object-cover"
                   style={{ opacity: stage >= 2 ? 1 : 0.4, transition: 'opacity 1.2s ease' }} />
               )}
-              {!done && (
+              {!shown && (
                 <div className="pointer-events-none absolute inset-x-0 text-center font-bold text-white/85"
                   style={{ top: '7.8%', fontSize: 'min(3.6vw, 2dvh)', letterSpacing: '0.3em' }}>
                   FULIF+
@@ -261,12 +264,13 @@ export default function CloverCard({ card, code }) {
               )}
               {/* 완성 뒤 — 글자가 얹힌 카드 한 장(길게 눌러 저장하면 이 그림이 저장된다) */}
               <img src={full} alt={title} className="absolute inset-0 h-full w-full select-none object-cover"
-                style={{ opacity: done ? 1 : 0, transition: 'opacity 1s ease' }} />
+                onLoad={() => setOgReady(true)}
+                style={{ opacity: shown ? 1 : 0, transition: 'opacity 1s ease' }} />
             </>
           ) : (
             /* 첫 버전 — 완성 그림 한 장. 길게 눌러 저장하면 글자가 얹힌 카드가 저장된다 */
             <img
-              src={done ? full : media(card.image_url)}
+              src={shown ? full : media(card.image_url)}
               alt={title}
               className="absolute inset-0 h-full w-full select-none object-cover"
               style={{ filter: `brightness(${bright})`, transition: 'filter 1.6s ease' }}
@@ -283,7 +287,9 @@ export default function CloverCard({ card, code }) {
           />
           <Particles seed={card.seed} kind={parts ? parts.particle : card.particle} />
           {/* 연출 중에는 글자를 따로 띄운다 — 완성 뒤에는 그림 안의 글자로 바뀐다 */}
-          {!done && (
+          {/* 첫 버전도 완성 그림을 미리 받아 둔다 — 받은 뒤에 바꾼다 */}
+          {!parts && <img src={full} alt="" aria-hidden="true" className="hidden" onLoad={() => setOgReady(true)} />}
+          {!shown && (
             <div className="pointer-events-none absolute inset-x-0 flex flex-col items-center" style={{ top: '15.6%' }}>
               <div
                 className="text-center text-white"
