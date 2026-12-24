@@ -33,6 +33,61 @@ function rng(seed) {
   };
 }
 
+// 날리는 것 6가지(디지털관 적용안 6장) — 방향 · 빠르기 · 모양만 다르다. 자리 · 흐름은 고유 번호로 정해진다.
+//   dir: 1 내림 · -1 오름 / speed: 화면 높이 비율/초 / n: 개수
+const KINDS = {
+  SNOW: { dir: 1, speed: [0.016, 0.036], n: 70 },
+  SPARK: { dir: -1, speed: [0.016, 0.036], n: 70 },
+  PETAL: { dir: 1, speed: [0.02, 0.04], n: 34 },
+  RAIN: { dir: 1, speed: [0.5, 0.9], n: 80 },
+  STARDUST: { dir: -1, speed: [0.004, 0.01], n: 90 },
+  STEAM: { dir: -1, speed: [0.01, 0.02], n: 16 },
+};
+
+function drawParticle(ctx, kind, p, x, y, dpr, t) {
+  if (kind === 'RAIN') {
+    ctx.strokeStyle = `rgba(220,235,255,${0.25 + p.z * 0.3})`;
+    ctx.lineWidth = dpr * (0.6 + p.z * 0.6);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - 2 * dpr, y + (10 + p.z * 14) * dpr);
+    ctx.stroke();
+    return;
+  }
+  if (kind === 'PETAL') {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(p.sway * 1.6);
+    ctx.fillStyle = `rgba(255,192,210,${0.45 + p.z * 0.35})`;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, (3 + p.z * 3) * dpr, (1.6 + p.z * 1.4) * dpr, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+  if (kind === 'STEAM') {
+    const rad = (30 + p.z * 50) * dpr;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+    g.addColorStop(0, `rgba(255,255,255,${0.07 + p.z * 0.05})`);
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, rad, 0, Math.PI * 2);
+    ctx.fill();
+    return;
+  }
+  const twinkle = kind === 'STARDUST' ? 0.5 + 0.5 * Math.sin(t / 400 + p.sway * 7) : 1;
+  const rad = (kind === 'STARDUST' ? 0.6 + p.z * 1.2 : 1 + p.z * 2.2) * dpr;
+  ctx.beginPath();
+  ctx.fillStyle = kind === 'SPARK'
+    ? `rgba(255,214,140,${0.35 + p.z * 0.4})`
+    : kind === 'STARDUST'
+      ? `rgba(255,246,214,${(0.3 + p.z * 0.6) * twinkle})`
+      : `rgba(255,255,255,${0.35 + p.z * 0.45})`;
+  ctx.arc(x, y, rad, 0, Math.PI * 2);
+  ctx.fill();
+}
+
 function Particles({ seed, kind }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -46,10 +101,12 @@ function Particles({ seed, kind }) {
     };
     fit();
     window.addEventListener('resize', fit);
+    const k = KINDS[kind] ? kind : 'SNOW';
+    const cfg = KINDS[k];
     const r = rng(seed);
-    const n = 70;
-    const ps = Array.from({ length: n }, () => ({
-      x: r(), y: r(), z: 0.4 + r() * 0.9, sway: r() * Math.PI * 2, speed: 0.008 + r() * 0.018,
+    const ps = Array.from({ length: cfg.n }, () => ({
+      x: r(), y: r(), z: 0.4 + r() * 0.9, sway: r() * Math.PI * 2,
+      speed: cfg.speed[0] + r() * (cfg.speed[1] - cfg.speed[0]),
     }));
     let raf;
     let last = performance.now();
@@ -60,17 +117,12 @@ function Particles({ seed, kind }) {
       const h = cv.height;
       ctx.clearRect(0, 0, w, h);
       for (const p of ps) {
-        p.y += p.speed * dt * (kind === 'SPARK' ? -1 : 1) * 2;
+        p.y += p.speed * dt * cfg.dir;
         p.sway += dt * 0.6;
         if (p.y > 1.05) p.y = -0.05;
         if (p.y < -0.05) p.y = 1.05;
         const x = (p.x + Math.sin(p.sway) * 0.012) * w;
-        const y = p.y * h;
-        const rad = (1 + p.z * 2.2) * dpr;
-        ctx.beginPath();
-        ctx.fillStyle = kind === 'SPARK' ? `rgba(255,214,140,${0.35 + p.z * 0.4})` : `rgba(255,255,255,${0.35 + p.z * 0.45})`;
-        ctx.arc(x, y, rad, 0, Math.PI * 2);
-        ctx.fill();
+        drawParticle(ctx, k, p, x, p.y * h, dpr, t);
       }
       raf = requestAnimationFrame(draw);
     };
@@ -81,6 +133,51 @@ function Particles({ seed, kind }) {
     };
   }, [seed, kind]);
   return <canvas ref={ref} className="pointer-events-none absolute inset-0 h-full w-full" />;
+}
+
+// #FFE7A0 + 투명도 → rgba(…) — 빛 색(관리자 설정값)
+function hexA(hex, a) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+  const n = parseInt(m ? m[1] : 'FFE7A0', 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+// 잎이 시계 방향으로 한 장씩 깨어남(적용안 7장 1~2.7초) — 잎 위치 그림을 가림막으로 쓰고,
+// 시계 방향으로 도는 부채꼴(conic-gradient)만큼만 밝은 빛을 보여 준다.
+function LeafAwake({ leaf, light, active, done }) {
+  const [deg, setDeg] = useState(0);
+  useEffect(() => {
+    if (!active || done) return undefined;
+    let raf;
+    const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / 1700);
+      setDeg(k * 360);
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [active, done]);
+  if (!leaf) return null;
+  const sweep = `conic-gradient(from 0deg at 50% 56%, #000 ${deg}deg, transparent ${deg}deg)`;
+  const mask = `url(${leaf}), ${sweep}`;
+  return (
+    <div
+      className="pointer-events-none absolute inset-0"
+      style={{
+        background: `radial-gradient(circle at 50% 56%, ${hexA(light, 0.95)}, ${hexA(light, 0.55)} 30%, ${hexA(light, 0)} 60%)`,
+        WebkitMaskImage: mask,
+        maskImage: mask,
+        WebkitMaskSize: 'cover, cover',
+        maskSize: 'cover, cover',
+        WebkitMaskComposite: 'source-in',
+        maskComposite: 'intersect',
+        mixBlendMode: 'screen',
+        opacity: done ? 0 : active ? 0.9 : 0,
+        transition: 'opacity 1.2s ease',
+      }}
+    />
+  );
 }
 
 export default function CloverCard({ card, code }) {
@@ -115,6 +212,9 @@ export default function CloverCard({ card, code }) {
   const title = `${card.sender_name}님이 행운을 건넸어요`;
   const full = `/api/og/clover?code=${code}`;
   const bright = stage === 0 ? 0.35 : stage === 1 ? 0.8 : 1;
+  // 2/1 정식 카드는 부품 조합(parts), 첫 버전은 그림 한 장
+  const parts = card.parts || null;
+  const light = (parts && parts.light) || '#FFECAA';
 
   return (
     <>
@@ -127,7 +227,8 @@ export default function CloverCard({ card, code }) {
         <meta property="og:url" content={`${SITE_URL}/clover/${code}`} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={card.greeting} />
-        <meta property="og:image" content={media(card.image_url)} />
+        {/* 부품 조합 카드는 배경만으론 클로버가 안 보인다 — 겹친 그림(글자 포함)을 미리보기로 */}
+        <meta property="og:image" content={parts ? `${SITE_URL}${full}` : media(card.image_url)} />
         <meta property="og:image:width" content="1080" />
         <meta property="og:image:height" content="1920" />
         <meta name="theme-color" content="#0B1324" />
@@ -135,23 +236,52 @@ export default function CloverCard({ card, code }) {
       <main className="fixed inset-0 flex items-center justify-center bg-[#05080F]">
         {/* 휴대폰(세로가 더 긴 화면)은 폭에, 넓은 화면은 높이에 맞춘다 — 카드가 잘리지 않게 */}
         <div className="relative overflow-hidden" style={{ aspectRatio: '9 / 16', width: 'min(100vw, calc(100dvh * 9 / 16))' }}>
-          {/* 완성 그림 — 길게 눌러 저장하면 글자가 얹힌 카드가 저장된다 */}
-          <img
-            src={done ? full : media(card.image_url)}
-            alt={title}
-            className="absolute inset-0 h-full w-full select-none object-cover"
-            style={{ filter: `brightness(${bright})`, transition: 'filter 1.6s ease' }}
-          />
+          {parts ? (
+            <>
+              {/* 2/1 정식 — 배경 → 빛 → 클로버 → 잎 깨어남 → 장식. 맨 위 3분의 1은 로고 · 인사말 자리 */}
+              <img src={media(parts.bg)} alt="" className="absolute inset-0 h-full w-full select-none object-cover"
+                style={{ filter: `brightness(${bright})`, transition: 'filter 1.6s ease' }} />
+              <div className="pointer-events-none absolute inset-0"
+                style={{ background: `radial-gradient(circle at 50% 56%, ${hexA(light, 0.4)}, ${hexA(light, 0)} 46%)`,
+                  opacity: stage >= 1 ? 1 : 0.3, transition: 'opacity 1.6s ease' }} />
+              {parts.clover && (
+                <img src={media(parts.clover)} alt="" className="absolute inset-0 h-full w-full select-none object-cover"
+                  style={{ filter: `brightness(${stage === 0 ? 0.45 : 1})`, transition: 'filter 1.6s ease' }} />
+              )}
+              <LeafAwake leaf={parts.clover_leaf ? media(parts.clover_leaf) : null} light={light} active={stage >= 1} done={done} />
+              {parts.deco && (
+                <img src={media(parts.deco)} alt="" className="absolute inset-0 h-full w-full select-none object-cover"
+                  style={{ opacity: stage >= 2 ? 1 : 0.4, transition: 'opacity 1.2s ease' }} />
+              )}
+              {!done && (
+                <div className="pointer-events-none absolute inset-x-0 text-center font-bold text-white/85"
+                  style={{ top: '7.8%', fontSize: 'min(3.6vw, 2dvh)', letterSpacing: '0.3em' }}>
+                  FULIF+
+                </div>
+              )}
+              {/* 완성 뒤 — 글자가 얹힌 카드 한 장(길게 눌러 저장하면 이 그림이 저장된다) */}
+              <img src={full} alt={title} className="absolute inset-0 h-full w-full select-none object-cover"
+                style={{ opacity: done ? 1 : 0, transition: 'opacity 1s ease' }} />
+            </>
+          ) : (
+            /* 첫 버전 — 완성 그림 한 장. 길게 눌러 저장하면 글자가 얹힌 카드가 저장된다 */
+            <img
+              src={done ? full : media(card.image_url)}
+              alt={title}
+              className="absolute inset-0 h-full w-full select-none object-cover"
+              style={{ filter: `brightness(${bright})`, transition: 'filter 1.6s ease' }}
+            />
+          )}
           {/* 네 번째 잎이 완성되는 순간 가운데서 빛이 은은하게 퍼진다 */}
           <div
             className="pointer-events-none absolute inset-0"
             style={{
-              background: 'radial-gradient(circle at 50% 52%, rgba(255,236,170,.55), rgba(255,236,170,0) 42%)',
+              background: `radial-gradient(circle at 50% ${parts ? 56 : 52}%, ${hexA(light, 0.55)}, ${hexA(light, 0)} 42%)`,
               opacity: stage === 2 ? 1 : stage > 2 && !done ? 0.4 : 0,
               transition: 'opacity 1.2s ease',
             }}
           />
-          <Particles seed={card.seed} kind={card.particle} />
+          <Particles seed={card.seed} kind={parts ? parts.particle : card.particle} />
           {/* 연출 중에는 글자를 따로 띄운다 — 완성 뒤에는 그림 안의 글자로 바뀐다 */}
           {!done && (
             <div className="pointer-events-none absolute inset-x-0 flex flex-col items-center" style={{ top: '15.6%' }}>

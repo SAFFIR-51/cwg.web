@@ -21,6 +21,13 @@ function loadFonts() {
   return fonts;
 }
 
+// #FFE7A0 + 투명도 → rgba(…) — 빛 색(관리자 설정값 5가지)
+function hexA(hex, a) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+  const n = parseInt(m ? m[1] : 'FFE7A0', 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
 export default async function handler(req, res) {
   const code = String(req.query.code || '');
   if (!/^[A-Za-z0-9]{4,16}$/.test(code)) {
@@ -32,10 +39,22 @@ export default async function handler(req, res) {
     res.status(404).end();
     return;
   }
+  // 2/1 정식 — 부품 조합 카드(배경 → 빛 → 클로버 → 장식). 부품에는 로고가 없어 맨 위에 「FULIF+」를 얹는다.
+  const p = card.parts;
+  const full = { position: 'absolute', left: 0, top: 0, objectFit: 'cover' };
+  const layers = p
+    ? [
+        <img key="bg" src={media(p.bg)} width={1080} height={1920} style={full} />,
+        <div key="glow" style={{ position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, display: 'flex', background: `radial-gradient(circle at 50% 56%, ${hexA(p.light || '#FFE7A0', 0.38)}, ${hexA(p.light || '#FFE7A0', 0)} 46%)` }} />,
+        p.clover ? <img key="clover" src={media(p.clover)} width={1080} height={1920} style={full} /> : null,
+        p.deco ? <img key="deco" src={media(p.deco)} width={1080} height={1920} style={full} /> : null,
+        <div key="logo" style={{ position: 'absolute', left: 0, right: 0, top: 150, display: 'flex', justifyContent: 'center', fontSize: 40, letterSpacing: 10, color: 'rgba(255,255,255,.88)', fontWeight: 700 }}>FULIF+</div>,
+      ]
+    : [<img key="img" src={media(card.image_url)} width={1080} height={1920} style={full} />];
   const img = new ImageResponse(
     (
       <div style={{ width: 1080, height: 1920, display: 'flex', position: 'relative', background: '#0B1324' }}>
-        <img src={media(card.image_url)} width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, objectFit: 'cover' }} />
+        {layers}
         <div style={{ position: 'absolute', left: 0, right: 0, top: 300, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <div style={{ display: 'flex', fontSize: 84, color: '#FFFFFF', fontWeight: 400, lineHeight: 1.3, textAlign: 'center', whiteSpace: 'pre-wrap', textShadow: '0 4px 24px rgba(0,0,0,.55)', maxWidth: 760, justifyContent: 'center' }}>
             {card.greeting}
