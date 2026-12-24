@@ -36,21 +36,21 @@ function StartButton({ className = '' }) {
 
 export default function Championship() {
   return <div className="ch-page">
-    <Seo title="챔피언십" description="FULIF+ 회원이 참여하는 나만의 번호 만들기 대결. 내가 만든 번호가 그 주의 1등 번호와 얼마나 가까웠는지 점수로 쌓여, 연말 시즌 챔피언을 가려요." />
+    <Seo title="챔피언십" description="모든 회원이 같은 조건으로 참여하는 나만의 번호 만들기 대결. 회차당 10세트를 내고, 가장 좋은 주의 점수로 시즌 · 분기 챔피언을 가려요." />
 
     {/* 표지 */}
     <header className="ch-hero">
       <div className="ch-hero-glow" aria-hidden="true" />
       <div className="ch-hero-inner">
         <div className="ch-hero-copy">
-          <span className="ch-badge">FULIF+ 전용 · 시즌 단위</span>
+          <span className="ch-badge">모든 회원 · 시즌 단위</span>
           <h1>챔피언십</h1>
-          <p>FULIF+ 회원이 참여하는<br />나만의 번호 만들기 대결</p>
+          <p>모든 회원이 같은 조건으로 참여하는<br />나만의 번호 만들기 대결</p>
           <Balls size="lg" />
           <div className="ch-hero-facts">
-            <span><b>매주</b> 최대 10세트</span>
+            <span><b>회차당</b> 10세트</span>
             <span><b>일치 + 근접</b> 두 가지 점수</span>
-            <span><b>연말</b> 시즌 챔피언</span>
+            <span><b>시즌 · 분기</b> 챔피언</span>
           </div>
         </div>
         <div className="ch-hero-art">
@@ -68,14 +68,14 @@ export default function Championship() {
       <section id="what" className="ch-sec">
         <Head no={1} title="챔피언십이 뭔가요" />
         <div className="ch-text reveal">
-          <p>내가 직접 만든 번호가 그 회차 1등 번호와 얼마나 가까웠는지 <b>점수를 받는 게임</b>이에요. 점수는 연말 시즌 챔피언을 향해 자동으로 쌓여요.<br />챔피언십과 함께 FULIF+ 전용 이벤트도 열려요.</p>
-          <p className="ch-strong-line"><b>번호를 사지 않아도 참여할 수 있어요.</b> 복권을 한 번도 사 본 적이 없어도 똑같이 즐기실 수 있어요.</p>
+          <p>내가 직접 만든 번호가 그 회차 1등 번호와 얼마나 가까웠는지 <b>점수를 받는 게임</b>이에요. 모든 회원이 같은 조건으로 회차당 10세트를 내고, 가장 좋은 주의 점수로 시즌 · 분기 챔피언을 가려요.</p>
+          <p className="ch-strong-line"><b>번호를 사지 않아도, 구독하지 않아도 참여할 수 있어요.</b> 누구나 같은 조건이에요.</p>
         </div>
         <div className="ch-trio">
           {[
             ['blue', 'shopping_bag_off', '구매 불필요', '번호를 사지 않아도\n참여할 수 있어요'],
             ['navy', 'redeem', '이런 걸 드려요', '브랜드 파트너 물품\n포인트 · 챔피언 배지'],
-            ['navy', 'workspace_premium', 'FULIF+ 회원', '구독 중이면\n누구나 바로'],
+            ['navy', 'workspace_premium', '모든 회원', '구독하지 않아도\n같은 조건으로'],
           ].map(([tone, icon, t, d]) => <div key={t} className={`ch-trio-card reveal is-${tone}`}><p className="ch-trio-top"><Icon name={icon} size={18} />{t}</p><p className="ch-trio-desc">{d}</p></div>)}
         </div>
       </section>
@@ -85,8 +85,8 @@ export default function Championship() {
         <Head no={2} title="이렇게 참여해요" />
         <ul className="ch-checks reveal">
           <li><Icon name="check" size={20} /><span><b>번호를 사지 않아도 참여할 수 있어요.</b> 만든 번호는 풀리프 기록실에 저장돼요</span></li>
-          <li><Icon name="check" size={20} /><span><span className="ch-path">놀이터 <i>›</i> 번호 만들기 <i>›</i> 챔피언십 번호 만들기</span>에서 세 가지 방법 중 편한 방법으로 나만의 번호를 만들어요 <em className="ch-pill">매주 최대 10세트</em></span></li>
-          <li><Icon name="check" size={20} /><span>한 번에 다 만들어도 되고, 며칠에 걸쳐 채워도 돼요</span></li>
+          <li><Icon name="check" size={20} /><span><span className="ch-path">놀이터 <i>›</i> 챔피언십 번호 만들기 <i>›</i> 챔피언십 도전하기</span>에서 세 가지 방법 중 편한 방법으로 나만의 번호를 만들어요. 회차마다 처음 들어갈 때 후원 브랜드 광고를 한 번 보고 입장해요 <em className="ch-pill">회차당 10세트</em></span></li>
+          <li><Icon name="check" size={20} /><span>한 번에 다 만들어도 되고, 며칠에 걸쳐 채워도 돼요 · 매주 토요일 오후 8시에 마감돼요</span></li>
           <li><Icon name="check" size={20} /><span><b>그 주 추첨이 끝나면, 내 번호를 1등 번호와 비교해 자동으로 점수를 드려요</b></span></li>
         </ul>
       </section>
@@ -125,7 +125,7 @@ export default function Championship() {
 
       {/* 04 */}
       <section id="score" className="ch-sec">
-        <Head no={4} title="점수는 두 가지로 쌓여요" lead="매주 최대 10세트까지 만들 수 있어요. 그 주 추첨이 끝나면 10세트를 모두 1등 번호와 비교해요." />
+        <Head no={4} title="점수는 두 가지로 쌓여요" lead="회차당 10세트까지 낼 수 있어요. 그 주 추첨이 끝나면 10세트를 모두 1등 번호와 비교해요." />
         <p className="ch-sub reveal"><span className="ch-sub-no">①</span><b>일치 점수</b> — 1등 번호와 3개 이상 일치한 세트마다 점수를 드려요.</p>
         <div className="ch-points reveal">
           {[['2등', '3,000'], ['3등', '1,000'], ['4등', '500'], ['5등', '300']].map(([r, p]) => <div key={r}><span>{r}</span><b>{p}<small>점</small></b></div>)}
@@ -164,7 +164,7 @@ export default function Championship() {
 
       {/* 06 — 시상 안내. 이모지 · 색 띠 카드 대신 상마다 그림을 따로 그린다(11-27) */}
       <section id="prize" className="ch-sec">
-        <Head no={6} title="무엇을 받나요" lead={<>시상은 <b>한 해에 한 번</b> 드리는 것과 <b>시즌 중 수시로</b> 드리는 것으로 나뉘어요.</>} />
+        <Head no={6} title="무엇을 받나요" lead={<>시상은 <b>시즌</b> · <b>분기</b>마다 드리는 것과 <b>시즌 중 수시로</b> 드리는 것으로 나뉘어요. 제세공과금은 풀리프가 부담해요(1~3등).</>} />
 
         <p className="ch-group reveal"><span>한 해에 한 번</span><i>ONCE A SEASON</i></p>
         <div className="pz-champ reveal">
@@ -172,8 +172,8 @@ export default function Championship() {
           <div className="pz-champ-copy">
             <span className="pz-tag is-gold">한 해에 한 번</span>
             <p className="pz-champ-eyebrow">SEASON CHAMPION</p>
-            <h3><em>2027</em> 시즌 챔피언</h3>
-            <p className="pz-champ-desc">시즌 누적 점수 1위</p>
+            <h3>시즌 1 · 한 번 더, 1년</h3>
+            <p className="pz-champ-desc">1등 1년 매일 커피 365잔 · 2등 1년 매달 주유 10만 원 · 3등 1년 매달 영화 두 편 · 4등 편의점 상품권 1만 원(50명)<br />30주 이상 참여하면, 가장 좋은 30주 점수로 순위를 매겨요</p>
             <p className="pz-champ-trophy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0V4Zm0 1H4v2a3 3 0 0 0 3 3m10-5h3v2a3 3 0 0 1-3 3M12 13v4m-4 3h8l-1-3H9l-1 3Z" /></svg><span>트로피는 시즌 챔피언<br />한 분께만 드려요</span></p>
           </div>
           <div className="pz-champ-stage" aria-hidden="true">
@@ -188,14 +188,14 @@ export default function Championship() {
             <div className="pz-board" aria-hidden="true">
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => <div key={n} className={n <= 3 ? `is-m${n}` : ''}><b>{n}</b><i style={{ width: `${100 - (n - 1) * 7}%` }} /></div>)}
             </div>
-            <div className="pz-card-text"><span className="pz-tag">한 해에 한 번</span><h3>시즌 TOP 10</h3><p>시즌 챔피언을 포함한<br />TOP 10에 순위별 시상</p></div>
+            <div className="pz-card-text"><span className="pz-tag">분기마다</span><h3>분기 챔피언</h3><p>1등 커피 30잔 · 2등 주유 10만 원 · 3등 영화 두 편<br />분기에 10주 이상 참여하면, 가장 좋은 10주 점수로 순위를 매겨요</p></div>
           </div>
           <div className="pz-card reveal">
             <div className="pz-ticket" aria-hidden="true">
-              <div><small>SEASON DRAW</small><b>시즌 경품 추첨</b><span>FULIF+ ONLY</span></div>
-              <em>2027</em>
+              <div><small>EVERY WEEK</small><b>분기 개근 배지</b><span>ALL MEMBERS</span></div>
+              <em>Q1</em>
             </div>
-            <div className="pz-card-text"><span className="pz-tag">한 해에 한 번</span><h3>시즌 경품 추첨</h3><p>FULIF+ 회원 전용</p></div>
+            <div className="pz-card-text"><span className="pz-tag">분기마다</span><h3>분기 개근 배지</h3><p>이번 분기 매주 참여하면 개근 배지를 드려요 · 추첨 없이 모두에게</p></div>
           </div>
         </div>
 
@@ -209,10 +209,10 @@ export default function Championship() {
           </div>
           <div className="pz-card is-event reveal">
             <div className="pz-leagues" aria-hidden="true">
-              {[['상위', 92], ['중위', 66], ['하위', 44]].map(([t, h]) => <div key={t}><span className="pz-gift"><svg viewBox="0 0 24 24"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-4 0-5-4-2.5-4S12 7 12 7Zm0 0c4 0 5-4 2.5-4S12 7 12 7Z" /></svg></span><i style={{ height: h }}><b>{t}</b><small>리그</small></i></div>)}
-              <span className="pz-jump"><svg viewBox="0 0 24 24"><path d="M4 18 10 12l4 4 6-8M15 8h5v5" /></svg>순위 급상승</span>
+              {[['가장 좋은', 92], ['두 번째', 66], ['세 번째', 44]].map(([t, h]) => <div key={t}><span className="pz-gift"><svg viewBox="0 0 24 24"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-4 0-5-4-2.5-4S12 7 12 7Zm0 0c4 0 5-4 2.5-4S12 7 12 7Z" /></svg></span><i style={{ height: h }}><b>{t}</b><small>주</small></i></div>)}
+              <span className="pz-jump"><svg viewBox="0 0 24 24"><path d="M4 18 10 12l4 4 6-8M15 8h5v5" /></svg>좋은 주만 모아요</span>
             </div>
-            <div className="pz-card-text"><span className="pz-tag is-blue">시즌 중 수시</span><h3>시즌 특별 이벤트</h3><p>상위권만의 잔치가 아니에요. 누적 점수 구간별 리그(상위 · 중위 · 하위)로 나눠 시즌별 이벤트 추첨을 통해 시상하고, 순위 급상승처럼 다양한 주제의 시상도 있어요.</p></div>
+            <div className="pz-card-text"><span className="pz-tag is-blue">시즌 중 수시</span><h3>가장 좋은 주로 겨뤄요</h3><p>모든 주를 더하지 않고, 가장 좋은 주의 점수만 모아 순위를 매겨요. 몇 주 쉬어도, 늦게 시작해도 끝까지 도전할 수 있어요.</p></div>
           </div>
         </div>
         <p className="pz-closing reveal"><img src="/mascot/championship/fuli-cheer.png" alt="" /><span><b>상위권이 아니어도</b> 상을 받을 기회가 있어요.</span></p>
@@ -222,15 +222,15 @@ export default function Championship() {
       <section id="season" className="ch-sec">
         <Head no={7} title="참여 조건과 시즌" />
         <ul className="ch-dots reveal">
-          <li>챔피언십은 <b>FULIF+ 회원만</b> 참여할 수 있어요</li>
-          <li>첫 시즌은 <b>2026년 11월 30일부터 2027년 12월 31일까지</b>예요. 그다음부터는 매년 1월 1일부터 12월 31일까지예요</li>
-          <li>첫 시즌은 <b>총 38회 이상 참여한 회원</b>만 시상 대상이 될 수 있어요. 한 주에 1세트 이상 만들면 1회 참여로 인정돼요</li>
-          <li>구독을 쉬어도 쌓여 온 점수는 그대로 남아요. 다만 쉬는 동안의 회차는 번호를 만들 수 없어 점수가 쌓이지 않아요</li>
+          <li>챔피언십은 <b>누구나 회차당 10세트 · 번호를 사지 않아도, 구독하지 않아도</b> 같은 조건으로 참여해요</li>
+          <li><b>시즌 1은 2026년 11월 30일부터 2027년 12월 31일까지</b>예요. 분기는 1~3월 · 4~6월 · 7~9월 · 10~12월이고, 1분기는 시즌 시작일부터 3월 말까지예요</li>
+          <li><b>시즌은 30주 이상, 분기는 10주 이상 참여해야 시상 대상이에요.</b> 한 주에 1세트 이상 만들면 1주 참여로 인정되고, 많이 참여할수록 좋은 주를 고를 기회가 많아져요</li>
+          <li>매주 토요일 오후 8시에 번호 만들기가 마감되고, 추첨 후 채점이 끝나면 다음 회차가 열려요 (보통 오후 9시쯤)</li>
           <li>시즌이 끝나면 점수는 0점에서 다시 시작해요</li>
           <li>부정한 방법으로 얻은 점수는 인정되지 않으며, 시상이 취소될 수 있어요</li>
         </ul>
         <div className="ch-season reveal" aria-hidden="true">
-          <div className="ch-season-bar"><span className="is-first">첫 시즌 · 13개월</span><span>2028 시즌 · 12개월</span></div>
+          <div className="ch-season-bar"><span className="is-first">시즌 1 · 13개월</span><span>2028 시즌 · 12개월</span></div>
           <div className="ch-season-ticks"><span>2026.11.30</span><span>2027.12.31</span><span>2028.12.31</span></div>
         </div>
       </section>
@@ -241,6 +241,7 @@ export default function Championship() {
           <li>챔피언십은 <b>번호 구매와 무관한 번호 일치 게임</b>이에요. 챔피언십에서 나만의 번호를 만들면 풀리프 기록실에 그대로 기록돼 점수를 쌓아가는 구조예요</li>
           <li>시상은 트로피 · 물품 · 포인트로 드리며, <b>현금은 지급하지 않아요</b></li>
           <li>번호를 고르는 재미를 위한 기능이며, <b>추첨 결과에는 영향을 주지 않아요</b></li>
+          <li>이 경품 행사는 풀리프가 주최하며, Apple은 주최자가 아니고 관여하지 않습니다</li>
         </ul>
       </section>
 
