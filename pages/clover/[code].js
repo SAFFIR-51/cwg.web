@@ -237,9 +237,10 @@ export default function CloverCard({ card, code }) {
         <meta property="og:title" content={title} />
         <meta property="og:description" content={card.greeting} />
         {/* 부품 조합 카드는 배경만으론 클로버가 안 보인다 — 겹친 그림(글자 포함)을 미리보기로 */}
-        <meta property="og:image" content={parts ? `${SITE_URL}${full}` : media(card.image_url)} />
+        {/* 12-25 — 미리보기는 4:5 카톡용(카드 전체가 보이게). 길게 눌러 저장은 9:16 완성 그림 그대로 */}
+        <meta property="og:image" content={`${SITE_URL}${full}&v=kakao`} />
         <meta property="og:image:width" content="1080" />
-        <meta property="og:image:height" content="1920" />
+        <meta property="og:image:height" content="1350" />
         <meta name="theme-color" content="#0B1324" />
       </Head>
       <main className="fixed inset-0 flex items-center justify-center bg-[#05080F]">

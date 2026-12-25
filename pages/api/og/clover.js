@@ -39,34 +39,51 @@ export default async function handler(req, res) {
     res.status(404).end();
     return;
   }
+  // 카카오톡 미리보기(?v=kakao, 12-25) — 세로가 긴 9:16 그림은 카톡이 위아래를 자를 수 있다
+  // (인사말 · 이름이 잘린다). 4:5(1080×1350) 바탕 가운데에 카드 전체를 줄여 넣는다.
+  const kakao = req.query.v === 'kakao';
+  const OW = 1080;
+  const OH = kakao ? 1350 : 1920;
+  const k = kakao ? OH / 1920 : 1; // 카드 줄임 비율
+  const W = Math.round(1080 * k);
+  const H = OH;
+  const z = (n) => Math.round(n * k);
   // 2/1 정식 — 부품 조합 카드(배경 → 빛 → 클로버 → 장식). 부품에는 로고가 없어 맨 위에 「FULIF+」를 얹는다.
   const p = card.parts;
   const full = { position: 'absolute', left: 0, top: 0, objectFit: 'cover' };
   const layers = p
     ? [
-        <img key="bg" src={media(p.bg)} width={1080} height={1920} style={full} />,
-        <div key="glow" style={{ position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, display: 'flex', background: `radial-gradient(circle at 50% 56%, ${hexA(p.light || '#FFE7A0', 0.38)}, ${hexA(p.light || '#FFE7A0', 0)} 46%)` }} />,
-        p.clover ? <img key="clover" src={media(p.clover)} width={1080} height={1920} style={full} /> : null,
-        p.deco ? <img key="deco" src={media(p.deco)} width={1080} height={1920} style={full} /> : null,
-        <div key="logo" style={{ position: 'absolute', left: 0, right: 0, top: 150, display: 'flex', justifyContent: 'center', fontSize: 40, letterSpacing: 10, color: 'rgba(255,255,255,.88)', fontWeight: 700 }}>FULIF+</div>,
+        <img key="bg" src={media(p.bg)} width={W} height={H} style={full} />,
+        <div key="glow" style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, display: 'flex', background: `radial-gradient(circle at 50% 56%, ${hexA(p.light || '#FFE7A0', 0.38)}, ${hexA(p.light || '#FFE7A0', 0)} 46%)` }} />,
+        p.clover ? <img key="clover" src={media(p.clover)} width={W} height={H} style={full} /> : null,
+        p.deco ? <img key="deco" src={media(p.deco)} width={W} height={H} style={full} /> : null,
+        <div key="logo" style={{ position: 'absolute', left: 0, right: 0, top: z(150), display: 'flex', justifyContent: 'center', fontSize: z(40), letterSpacing: z(10), color: 'rgba(255,255,255,.88)', fontWeight: 700 }}>FULIF+</div>,
       ]
-    : [<img key="img" src={media(card.image_url)} width={1080} height={1920} style={full} />];
-  const img = new ImageResponse(
-    (
-      <div style={{ width: 1080, height: 1920, display: 'flex', position: 'relative', background: '#0B1324' }}>
-        {layers}
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 300, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <div style={{ display: 'flex', fontSize: 84, color: '#FFFFFF', fontWeight: 400, lineHeight: 1.3, textAlign: 'center', whiteSpace: 'pre-wrap', textShadow: '0 4px 24px rgba(0,0,0,.55)', maxWidth: 760, justifyContent: 'center' }}>
-            {card.greeting}
-          </div>
-          <div style={{ display: 'flex', width: 300, height: 3, marginTop: 26, background: 'linear-gradient(90deg, rgba(255,210,120,0), rgba(255,210,120,.95), rgba(255,210,120,0))' }} />
-          <div style={{ display: 'flex', marginTop: 34, fontSize: 46, letterSpacing: 6, color: 'rgba(255,255,255,.92)', textShadow: '0 3px 16px rgba(0,0,0,.6)' }}>
-            {card.sender_name}
-          </div>
+    : [<img key="img" src={media(card.image_url)} width={W} height={H} style={full} />];
+  const cardBox = (
+    <div style={{ width: W, height: H, display: 'flex', position: 'relative', background: '#0B1324', overflow: 'hidden' }}>
+      {layers}
+      <div style={{ position: 'absolute', left: 0, right: 0, top: z(300), display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <div style={{ display: 'flex', fontSize: z(84), color: '#FFFFFF', fontWeight: 400, lineHeight: 1.3, textAlign: 'center', whiteSpace: 'pre-wrap', textShadow: '0 4px 24px rgba(0,0,0,.55)', maxWidth: z(760), justifyContent: 'center' }}>
+          {card.greeting}
+        </div>
+        <div style={{ display: 'flex', width: z(300), height: 3, marginTop: z(26), background: 'linear-gradient(90deg, rgba(255,210,120,0), rgba(255,210,120,.95), rgba(255,210,120,0))' }} />
+        <div style={{ display: 'flex', marginTop: z(34), fontSize: z(46), letterSpacing: z(6), color: 'rgba(255,255,255,.92)', textShadow: '0 3px 16px rgba(0,0,0,.6)' }}>
+          {card.sender_name}
         </div>
       </div>
-    ),
-    { width: 1080, height: 1920, fonts: loadFonts() },
+    </div>
+  );
+  // 카톡용 바탕 — 카드 배경을 크게 깔고 어둡게 덮어 카드가 떠 보이게(버튼 · 글자 없음)
+  const bgSrc = p ? media(p.bg) : media(card.image_url);
+  const img = new ImageResponse(
+    kakao ? (
+      <div style={{ width: OW, height: OH, display: 'flex', position: 'relative', background: '#05080F', justifyContent: 'center', alignItems: 'center' }}>
+        <img src={bgSrc} width={OW} height={OH} style={{ position: 'absolute', left: 0, top: 0, objectFit: 'cover', opacity: 0.35 }} />
+        {cardBox}
+      </div>
+    ) : cardBox,
+    { width: OW, height: OH, fonts: loadFonts() },
   );
   const buf = Buffer.from(await img.arrayBuffer());
   res.setHeader('Content-Type', 'image/png');
