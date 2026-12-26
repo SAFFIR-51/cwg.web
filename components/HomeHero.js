@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import Image from 'next/image';
-import { Gift, Film, TrainFront, Plane, Volleyball, Music2, Sparkles, ScanLine, Check } from 'lucide-react';
+import { Gift, Film, TrainFront, Plane, Volleyball, Music2, Sparkles, ScanLine, Check, MessageSquareText } from 'lucide-react';
 import { AppStoreBadge, GooglePlayBadge } from './StoreBadges';
 import { OPEN_LABEL } from '../lib/site';
 
@@ -86,6 +86,14 @@ function Stage() {
         <div className="fh-card fh-numbers">
           <span className="fh-number-label">ONE MORE CHANCE</span><strong>낙첨번호</strong>
           <div><span className="is-yellow">7</span><span className="is-green">18</span><span className="is-blue">33</span></div>
+        </div>
+      </div></div>
+
+      {/* 12-26: 「생각 한 줄」 말풍선 카드(내 생각 ONE MORE) — 티켓과 낙첨번호 사이 오른쪽 빈자리 */}
+      <div className="fh-pop fh-pos-thought"><div className="fh-float" style={{ '--r': '5deg', '--d': '-2.1s' }}>
+        <div className="fh-card fh-thought">
+          <span className="fh-thought-icon"><MessageSquareText /></span>
+          <div><span className="fh-thought-label">MY THOUGHT</span><strong>생각 한 줄</strong></div>
         </div>
       </div></div>
 
@@ -186,7 +194,7 @@ export default function HomeHero() {
       <div className="fh-copy">
         <span className="fh-eyebrow">FULIF · 풀리프</span>
         <h1>생활의 가치를<br /><span className="fh-accent">한 번 더<svg aria-hidden="true" viewBox="0 0 52 48" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round"><path d="M6 20 10 5M20 27 35 11M27 41 46 36" /></svg></span></h1>
-        <p>쿠폰 · 티켓 · 주유 영수증 · 낙첨 번호까지, <br />일상의 기록을 생활 혜택으로 바꿔주는 AI 리워드 플랫폼</p>
+        <p className="fh-lines">쿠폰 · 티켓 · 주유 영수증 · 낙첨 번호, <br />생각 한 줄까지. 내 하루의 기록이 <br />생활의 가치로, 한 번 더</p>
         <p>그냥 지나칠 뻔한 것들을 한곳에 모아 두세요. <br />응모권으로, 포인트로, 내 생활권의 혜택으로 다시 돌아와요.</p>
         <div className="fulif-store-links fh-stores"><GooglePlayBadge /><AppStoreBadge /></div>
         <small className="fh-note">{OPEN_LABEL} · 만 19세 이상 이용할 수 있어요</small>

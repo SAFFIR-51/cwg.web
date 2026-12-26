@@ -2,18 +2,20 @@
 // 「어느 하루」 5장 → 「풀리프의 일주일」 한 띠, 큰 3D 그림 카드 → 작은 아이콘 + 글 목록,
 // 놀이터 3장 → 2×2 타일. 숫자 포인트는 앱 포인트 안내로 넘긴다.
 import Link from 'next/link';
+import { MessageSquareText, Trophy } from 'lucide-react';
 import { Art } from './SubpageDesign';
 
 // 낙첨 번호 등록은 토요일 20:50 에 열린다(이용약관 제11조 · 서버 prize_schedule).
 // 목업의 「21:00」은 옛 원고라 20:50 으로 쓴다.
 const WEEK = [
-  ['일', '출석'], ['월', '출석'], ['화', '출석'], ['수', '출석'],
+  ['일', '출석'], ['월', '출석\n새 질문', 'thought'], ['화', '출석'], ['수', '출석'],
   ['목', '20:30\n추첨', 'draw'], ['금', '출석'], ['토', '20:50\n등록 열림', 'open'],
 ];
 
 const WEEK_ROWS = [
   ['매일', '출석 · 오늘의 한 표 · 놀이터', '쿠폰은 받은 날, 티켓은 다녀온 날 바로 등록해요.'],
-  ['토요일', '일주일 출석을 채우는 날', '20:50, 낙첨 번호 등록이 열려요.'],
+  ['월요일', '이번 주 내 생각 질문이 열리는 날', '일요일 23:59까지 생각 한 줄을 남겨요.'],
+  ['토요일', '일주일 출석을 채우는 날', '20:00 챔피언십 마감 · 20:50 낙첨 등록'],
   ['목요일', '20:00 등록 마감 · 20:30 경품 추첨', '이번 주 낙첨 ONE MORE 응모권으로 추첨해요.'],
   ['매달 마지막\n목요일', 'ONE MORE 경품 추첨 · 20:30', '쿠폰 · 티켓 · 주유 영수증으로 모은 응모권이 들어가요.'],
 ];
@@ -69,10 +71,10 @@ export function OneMoreCriteria() {
 
 export function EntryCells() {
   return (
-    <div className="fl-cells reveal" aria-label="등록 세 번이면 응모권 한 개">
+    <div className="fl-cells reveal" aria-label="세 칸이 차면 응모권 한 개">
       {[1, 2].map((n) => <span key={n} aria-hidden="true">✓</span>)}
       <span className="fl-cells-last" aria-hidden="true">🎟</span>
-      <p>등록 <b>3번</b>이면, 응모권 <b>1개</b></p>
+      <p><b>세 칸</b>이 차면, 응모권 <b>1개</b></p>
     </div>
   );
 }
@@ -95,7 +97,26 @@ export function VoteCard() {
   );
 }
 
-// 놀이터 2×2 — 넘버 센스 · 브랜드 센스(NEW) · 번호 만들기(영상 링크) · 챔피언십 · 럭키 스코어(FULIF+)
+// 내 생각 ONE MORE — 이번 주 질문 미리보기(12-26 목업 · 답 3개는 예시)
+export function ThoughtCard() {
+  return (
+    <div className="fl-vote fl-thought reveal">
+      <div className="fl-vote-head">
+        <span className="fl-thought-icon" aria-hidden="true"><MessageSquareText /></span>
+        <div><small>이번 주 질문 미리보기</small><h3>올해 「본전 뽑았다」 싶은 물건은?</h3></div>
+      </div>
+      <ul>
+        {['무선 미니 청소기요. 책상 위 먼지가 사라졌어요', '전기 요 하나로 올겨울 난방비가 확 줄었어요', '접이식 장바구니, 1년 내내 가방에 들어 있어요'].map((t) => (
+          <li key={t}><span><i aria-hidden="true">“</i>{t}</span></li>
+        ))}
+      </ul>
+      <p className="fl-vote-fine">보기는 예시예요.</p>
+    </div>
+  );
+}
+
+// 놀이터 — 넘버 센스 · 브랜드 센스(NEW) · 챔피언십 번호 만들기(영상 링크) · 챔피언십(모든 회원) · 럭키 스코어(FULIF+)
+// 12-26: 챔피언십(모든 회원 · 매주 10세트)과 럭키 스코어(FULIF+)를 나눔
 export function PlaygroundTiles() {
   return (
     <div className="fl-play">
@@ -112,16 +133,22 @@ export function PlaygroundTiles() {
       </article>
       <article className="fl-tile reveal">
         <Art name="number" sizes="72px" />
-        <h3>번호 만들기</h3>
+        <h3>챔피언십 번호 만들기</h3>
         <p>자체 개발한 35개 필터로 정성껏 선별한 번호가 매 회차 도착해요. FULIF 2세트 · FULIF+ 10세트.</p>
         <Link href="/guide/numbers" className="fl-video-link">▶ 영상으로 따라 해 보기</Link>
       </article>
       <article className="fl-tile reveal">
+        <span className="fl-badge fl-badge-all">모든 회원</span>
+        <span className="fl-tile-icon" aria-hidden="true"><Trophy /></span>
+        <h3>챔피언십</h3>
+        <p>직접 만든 번호로 챔피언십에 도전해요. 모든 회원 · 매주 10세트. 현금은 지급하지 않아요.</p>
+        <Link href="/championship" className="fl-video-link">챔피언십 자세히 보기 ›</Link>
+      </article>
+      <article className="fl-tile reveal">
         <span className="fl-badge fl-badge-plus">FULIF+</span>
         <Art name="score" sizes="72px" />
-        <h3>챔피언십 · 럭키 스코어</h3>
-        <p>직접 만든 번호로 챔피언십에 도전하고, 아쉬웠던 번호는 점수로. 현금은 지급하지 않아요.</p>
-        <Link href="/championship" className="fl-video-link">챔피언십 자세히 보기 ›</Link>
+        <h3>럭키 스코어</h3>
+        <p>아쉬웠던 번호는 점수로. 현금은 지급하지 않아요.</p>
       </article>
     </div>
   );

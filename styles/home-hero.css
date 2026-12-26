@@ -176,6 +176,7 @@
   .fh-pos-ticket { animation-delay: .3s; }
   .fh-pos-receipt { animation-delay: .45s; }
   .fh-pos-numbers { animation-delay: .6s; }
+  .fh-pos-thought { animation-delay: .75s; }
   .fh-float { animation: fh-float 3.2s ease-in-out var(--d) infinite alternate; }
   .fh-ticket-kinds span { animation: fh-kind 10s linear infinite; animation-delay: calc(var(--i) * 2s); }
   .fh-dot, .fh-spark { animation: fh-twinkle 1.8s ease-in-out var(--d) infinite; }
@@ -243,6 +244,11 @@
 .fh-number-label { display: block; font-size: calc(5 * var(--u)); letter-spacing: .13em; color: #8392ab; margin-bottom: calc(4 * var(--u)); }
 .fh-numbers strong { font-size: calc(11 * var(--u)); }
 .fh-numbers span:not(.fh-number-label) { box-shadow: inset 0 calc(1 * var(--u)) calc(2 * var(--u)) #fff8, inset 0 calc(-3 * var(--u)) calc(4 * var(--u)) #001c5033, 0 calc(3 * var(--u)) calc(3 * var(--u)) #12346a12; }
+.fh-thought { display: flex; align-items: center; gap: calc(6 * var(--u)); width: calc(94 * var(--u)); height: calc(44 * var(--u)); padding: 0 calc(8 * var(--u)); border-radius: calc(12 * var(--u)); background: linear-gradient(120deg, #fff, #f8fbff); box-shadow: inset 0 0 0 1px #fff; }
+.fh-thought-icon { flex: none; display: grid; place-items: center; width: calc(22 * var(--u)); height: calc(20 * var(--u)); border-radius: calc(6 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u)) calc(2 * var(--u)); background: linear-gradient(160deg, #348aff, #0163fa); color: #fff; box-shadow: 0 calc(3 * var(--u)) calc(5 * var(--u)) #0163fa33; }
+.fh-thought-icon svg { width: calc(13 * var(--u)); height: calc(13 * var(--u)); stroke-width: 2.2; }
+.fh-thought-label { display: block; font-size: calc(5 * var(--u)); letter-spacing: .1em; color: #8392ab; margin-bottom: calc(2 * var(--u)); white-space: nowrap; }
+.fh-thought strong { font-size: calc(11 * var(--u)); }
 .fh-chips { top: calc(320 * var(--u)); gap: calc(7 * var(--u)); }
 .fh-chip { display: inline-flex !important; align-items: center; gap: calc(4 * var(--u)); padding: calc(8 * var(--u)) calc(12 * var(--u)); font-size: calc(11 * var(--u)); box-shadow: inset 0 1px #ffffff80, 0 calc(7 * var(--u)) calc(13 * var(--u)) #12346a16; }
 .fh-chip svg { width: calc(12 * var(--u)); height: calc(12 * var(--u)); stroke-width: 2.5; }
@@ -309,6 +315,7 @@
 .fh-pos-coupon { top: 11%; left: 7%; }
 .fh-pos-receipt { left: 5%; }
 .fh-pos-numbers { left: 72%; top: 56%; }
+.fh-pos-thought { left: 75%; top: 37%; }
 .fh-coupon-body em { background: none; color: #617496; }
 .fh-chip { font-size: calc(12.5 * var(--u)); }
 .fh-chips { top: 84%; }
@@ -335,3 +342,5 @@
 @media (max-width: 530px) {
   .fh-copy p br { display: none; }
 }
+/* 12-26: 첫 소개 글은 목업처럼 세 줄로 끊어 「생활의 가치로, 한 번 더」로 닫는다 */
+.fh-copy p.fh-lines br { display: inline; }

@@ -21,6 +21,8 @@
 .fl-day-draw { background:#1b2a4a; border-color:#1b2a4a; }
 .fl-day-draw b, .fl-day-draw span { color:#fff; font-weight:700; }
 .fl-day-open { background:#3182f6; border-color:#3182f6; }
+.fl-day-thought { border:1.5px solid #3182f6; background:#f5f9ff; }
+.fl-day-thought span { color:#3182f6; font-weight:700; }
 .fl-day-open b, .fl-day-open span { color:#fff; font-weight:700; }
 .fl-week-rows { margin-top:14px; background:#fff; border:1px solid #e9edf2; border-radius:20px; padding:4px 22px; }
 .fl-week-rows > div { display:grid; grid-template-columns:120px 1fr; gap:12px; padding:18px 0; border-bottom:1px solid #eef1f4; }
@@ -64,6 +66,12 @@
 .fl-vote li { display:flex; justify-content:space-between; align-items:center; padding:15px 16px; border:1px solid #e9edf2; border-radius:14px; font-size:15px; color:#333d4b; }
 .fl-vote li i { font-style:normal; color:#8b95a1; }
 .fl-vote-fine { margin-top:12px; font-size:13px; color:#8b95a1; }
+/* 12-26 내 생각 ONE MORE — 이번 주 질문 미리보기(한 표 카드와 같은 틀, 답은 따옴표 줄) */
+.fl-thought-icon { flex:none; display:grid; place-items:center; width:48px; height:44px; border-radius:14px 14px 14px 4px; background:linear-gradient(160deg,#4a95ff,#1b6ef3); color:#fff; box-shadow:0 8px 16px #1b6ef326; }
+.fl-thought-icon svg { width:26px; height:26px; stroke-width:2.2; }
+.fl-thought .fl-vote-head h3 { font-size:18px; }
+.fl-thought li { justify-content:flex-start; background:#f7f9fc; border-color:#eef1f5; font-size:14px; color:#4e5968; }
+.fl-thought li i { margin-right:8px; color:#8b95a1; }
 
 /* ⑥ 놀이터 2×2 */
 .fl-play { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:28px; max-width:860px; }
@@ -74,6 +82,10 @@
 .fl-badge { position:absolute; top:16px; right:16px; padding:3px 8px; border-radius:6px; font-size:11px; font-weight:800; }
 .fl-badge-new { background:#fde8e8; color:#e5484d; }
 .fl-badge-plus { background:#e8f1fe; color:#3182f6; }
+.fl-badge-all { background:#e9f8ef; color:#1f9d55; }
+.fl-tile-icon { display:grid; place-items:center; width:64px; height:64px; margin-bottom:10px; border-radius:18px; background:linear-gradient(160deg,#fff3cf,#ffd76a); color:#c98a00; }
+.fl-tile-icon svg { width:32px; height:32px; }
+.fl-play > .fl-tile:last-child:nth-child(odd) { grid-column:1 / -1; }
 .fl-cardgrid { display:grid; grid-template-columns:repeat(3,14px); gap:5px; margin:4px 0 16px; }
 .fl-cardgrid i { width:14px; height:14px; border-radius:4px; background:#dbe7f7; }
 .fl-cardgrid i.on { background:#3182f6; }

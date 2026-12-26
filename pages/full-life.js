@@ -5,11 +5,11 @@ import StoreBadges from '../components/StoreBadges';
 import { Section, SectionHead, Steps, StatGrid, Rows, Note, Fine, Phone } from '../components/ui';
 import { Art, ClosingCTA } from '../components/SubpageDesign';
 import { ServiceOpening } from '../components/PageScenes';
-import { WeekWithFulif, OneMoreCriteria, EntryCells, VoteCard, PlaygroundTiles } from '../components/FullLifeBlocks';
+import { WeekWithFulif, OneMoreCriteria, EntryCells, VoteCard, ThoughtCard, PlaygroundTiles } from '../components/FullLifeBlocks';
 
 // 컴팩트 최종본 v3(2026-10-14): 칩을 누르면 해당 섹션으로
 const CHIPS = [
-  ['#one-more', 'ONE MORE'], ['#number-one-more', '낙첨 ONE MORE'], ['#vote', '오늘의 한 표'], ['#playground', '놀이터'], ['#points', '포인트'],
+  ['#one-more', 'ONE MORE'], ['#number-one-more', '낙첨 ONE MORE'], ['#thought', '내 생각'], ['#vote', '오늘의 한 표'], ['#playground', '놀이터'], ['#points', '포인트'],
 ];
 
 // 10-21 수정 목업: ONE MORE 는 큰 그림 대신 쿠폰 · 티켓 아이콘 카드, 오늘의 한 표는 질문 카드 하나.
@@ -28,7 +28,7 @@ function Feature({ id, eyebrow, title, lead, steps, stats, fine, shot, picture, 
           {note && <Note className="mt-4" title={note.title}>{note.body}</Note>}
           {fine && <Fine className="mt-4">{fine}</Fine>}
         </div>
-        {id === 'one-more' ? null : id === 'vote' ? <VoteCard /> : picture ? (
+        {id === 'one-more' ? null : id === 'vote' ? <VoteCard /> : id === 'thought' ? <ThoughtCard /> : picture ? (
           // 11-10: 그림 한 장(바탕 · 폰 · 장식까지 들어 있음) — 무대 · 폰 틀 없이 그대로
           <div className="fl-picture reveal"><img src={picture} alt={`${eyebrow} 화면`} width={728} height={1196} loading="lazy" /></div>
         ) : shot && (
@@ -54,7 +54,7 @@ export default function FullLife() {
   }, []);
   return (
     <div className="product-page service-product">
-      <Seo title="Full Life" description="쿠폰부터 경품 추첨, 놀이터까지. 풀리프 앱에서 할 수 있는 모든 것을 한 번에 보여드려요." />
+      <Seo title="Full Life" description="쿠폰 한 장, 아쉬운 번호, 생각 한 줄. 작은 것들이 모여 하루를 채워요. 풀리프의 모든 것을 여기서 만나 보세요." />
 
       {/* ① 첫 화면 */}
       <ServiceOpening />
@@ -62,7 +62,7 @@ export default function FullLife() {
 
       {/* ② 풀리프의 일주일(10-21 신규 — 「어느 하루」 시간대 카드 5장 · 「건너뛰기」 링크를 대신한다) */}
       <Section tone="gray" id="a-week">
-        <SectionHead eyebrow="A WEEK WITH FULIF" title={'매일 조금,\n목요일엔 추첨'} lead="출석과 한 표는 매일, 낙첨 번호는 토요일 밤부터, 경품 추첨은 목요일 저녁이에요." />
+        <SectionHead eyebrow="A WEEK WITH FULIF" title={'매일 조금,\n목요일엔 추첨'} lead="출석과 한 표는 매일, 내 생각은 월요일마다, 낙첨 번호는 토요일 밤부터, 경품 추첨은 목요일 저녁이에요." />
         <WeekWithFulif />
       </Section>
 
@@ -72,7 +72,7 @@ export default function FullLife() {
         lead="카톡이나 문자로 받은 쿠폰, 다녀온 공연 · 영화 · 여행 티켓, 주유 영수증까지. 흩어진 것들을 보관함 한곳에 모아요."
         steps={[
           { desc: '쿠폰은 캡처나 공유 버튼으로, 티켓과 주유 영수증은 사진으로 등록해요. 무엇인지는 AI가 알아서 정리해요.' },
-          { desc: '등록할 때마다 응모 기회가 한 칸씩, 세 칸이 차면 응모권 1개가 돼요. 남은 칸은 다음 달로 이어져요.' },
+          { desc: '등록 · 내 생각 · 오늘의 한 표가 한 칸씩 채워요. 세 칸이 차면 응모권 1개, 남은 칸은 다음 달로 이어져요.' },
           { desc: '만료 전에 알려드리고, 다 쓴 쿠폰은 사용완료로 바꾸면 포인트를 드려요.' },
         ]}
         after={<EntryCells />}
@@ -115,16 +115,31 @@ export default function FullLife() {
         ]}
         stats={[
           { label: '등록 마감', value: '목요일 20:00' }, { label: '경품 추첨', value: '목요일 20:30' },
-          { label: 'FULIF', value: '5세트까지' }, { label: 'FULIF+', value: '20세트까지' },
+          { label: '모든 회원 · FULIF · FULIF+', value: '20세트까지' },
         ]}
-        note={{ title: '모든 응모권은 같은 확률이에요', body: 'FULIF든 FULIF+든, 응모권 1개의 가치는 같아요. FULIF+는 한 회차에 더 많은 세트를 등록할 수 있어요.' }}
+        note={{ title: '모든 응모권은 같은 확률이에요', body: 'FULIF든 FULIF+든, 응모권 1개의 가치는 같아요. 등록할 수 있는 세트도 똑같이 20세트예요.' }}
         picture="/images/benefits/number-one-more-1110c.png"
+      />
+
+      {/* ⑤-1 내 생각 ONE MORE(12-26 새 구역 — 낙첨 ONE MORE 와 같은 틀, 오늘의 한 표 위) */}
+      <Feature
+        id="thought" eyebrow="내 생각 ONE MORE" title={'생각 한 줄도,\n매주 응모 칸으로'}
+        lead="매주 월요일, 가벼운 질문 하나가 열려요. 준비물 없이 생각 한 줄만 남기면 돼요."
+        steps={[
+          { desc: '월요일에 이번 주 질문이 열려요. 한 주에 한 번, 천천히 생각 한 줄을 남겨요.' },
+          { desc: '남기면 응모 칸 1칸과 10P. 세 칸이 차면 응모권 1개가 돼요.' },
+          { desc: '남긴 뒤에는 다른 분들의 생각을 이름 없이 매일 세 개씩 볼 수 있어요.' },
+        ]}
+        stats={[
+          { label: '질문 열림', value: '매주 월요일' }, { label: '마감', value: '일요일 23:59' },
+          { label: '남기면 받아요', value: '응모 1칸 + 10P' }, { label: '한 주에', value: '한 번' },
+        ]}
       />
 
       {/* ⑤ 오늘의 한 표 */}
       <Feature
         id="vote" art="vote" eyebrow="오늘의 한 표" title={'정답은 없어요,\n오늘의 생각만 있을 뿐'}
-        lead="요즘 내 삶의 BGM은? 같은 가벼운 질문이 하루 세 개씩 올라와요. 세 질문에 모두 답하면 포인트를 드려요."
+        lead="요즘 내 삶의 BGM은? 같은 가벼운 질문이 하루 세 개씩 올라와요. 세 질문에 모두 답하면 10P, 한 주에 5번 참여하면 응모 칸 1칸이에요."
         shot="/screens/today-vote-v1119.png"
       />
 
