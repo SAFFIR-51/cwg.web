@@ -180,6 +180,185 @@ function LeafAwake({ leaf, light, active, done }) {
   );
 }
 
+// ── 12-28 디지털관 적용안 — 카드 영상 방식 ─────────────────────────────────────
+// 카드마다 10초 영상 + 정지 그림(완성 장면 · 글자 없음). 영상에는 글자가 없고 화면이 인사말 · 이름을 얹는다.
+//   0~4초 잎이 하나씩 · 4.7초 네 잎이 함께(영상) → 6~7초 인사말이 아래에서 떠오름 → 7~8.5초 이름 → 8.5~10초 머묾
+// 화면 채우기는 cover(검은 띠 없음 · 가운데 기준). 글자 높이(text_top)는 1080×1920 그림 위에서부터의 비율이라
+// 잘라 채운 뒤에도 그림의 같은 자리에 오도록 그림 배율로 다시 계산한다.
+const FRAME_W = 1080;
+const FRAME_H = 1920;
+// 그림 기준 글자 크기(px, 1080 폭) — 시험 영상 두 편의 글자에 맞춤. /api/og/clover 와 같은 값
+const GREET_PX = 68;
+const NAME_PX = 40;
+const NAME_GAP = 44;
+const GREET_MAX = 800;
+const SERIF = "'Noto Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', serif";
+
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => 1 - (1 - x) ** 3;
+
+function textStyle(dark) {
+  return dark
+    ? { color: '#1B2A1B', textShadow: '0 0 4px rgba(255,255,255,.75), 0 0 12px rgba(255,255,255,.55)' }
+    : { color: '#FFFFFF', textShadow: '0 2px 10px rgba(0,0,0,.45), 0 0 2px rgba(0,0,0,.25)' };
+}
+
+function VideoCard({ card, code }) {
+  const boxRef = useRef(null);
+  const videoRef = useRef(null);
+  const [box, setBox] = useState(null); // { w, h } — 글자 자리를 재는 데만 쓴다
+  const [playing, setPlaying] = useState(false); // 영상이 실제로 돌기 시작했나 → 정지 그림을 걷는다
+  const [fallback, setFallback] = useState(!card.video_url); // 자동 재생 실패 · 영상 없음 → 정지 그림 + 시계로 글자
+  const [t, setT] = useState(0); // 시간표의 지금(초) — 영상이면 video.currentTime(멈칫해도 글자가 맞는다)
+  const [ogReady, setOgReady] = useState(false);
+  const ogRef = useRef(null);
+  const full = `/api/og/clover?code=${code}`;
+
+  // 화면(카드 칸) 크기
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return undefined;
+    const fit = () => setBox({ w: el.clientWidth, h: el.clientHeight });
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // 캐시에서 먼저 받아진 완성 그림은 onLoad 전에 끝나 있다
+  useEffect(() => {
+    const el = ogRef.current;
+    if (el && el.complete && el.naturalWidth > 0) setOgReady(true);
+  }, []);
+
+  // 영상 재생 — 막히면(저전력 모드 · 데이터 절약 등) 정지 그림으로. 6초 안에 못 돌아도 정지 그림으로.
+  useEffect(() => {
+    if (fallback) return undefined;
+    const v = videoRef.current;
+    if (!v) return undefined;
+    let raf;
+    const tick = () => {
+      setT((prev) => (Math.abs(prev - v.currentTime) > 0.02 ? v.currentTime : prev));
+      if (!v.paused && !v.ended) raf = requestAnimationFrame(tick);
+    };
+    const onPlaying = () => {
+      setPlaying(true);
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(tick);
+    };
+    const onEnded = () => setT(Math.max(10, v.duration || 10));
+    const onError = () => setFallback(true);
+    v.addEventListener('playing', onPlaying);
+    v.addEventListener('ended', onEnded);
+    v.addEventListener('error', onError);
+    // autoPlay 로 이미 돌기 시작했으면 playing 이 지나갔다 — 지금 상태로 한 번 맞춘다
+    if (!v.paused && v.currentTime > 0) onPlaying();
+    if (v.ended) onEnded();
+    const pr = v.play();
+    if (pr && pr.catch) pr.catch(() => { if (v.paused) setFallback(true); });
+    const guard = setTimeout(() => { if (v.currentTime === 0) setFallback(true); }, 6000);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(guard);
+      v.removeEventListener('playing', onPlaying);
+      v.removeEventListener('ended', onEnded);
+      v.removeEventListener('error', onError);
+    };
+  }, [fallback]);
+
+  // 정지 그림만 — 글자는 바로(같은 나타남을 시계로). 6초 지점부터 시작해 4초 뒤 완성
+  useEffect(() => {
+    if (!fallback) return undefined;
+    const v = videoRef.current;
+    if (v) { try { v.pause(); } catch {} }
+    setPlaying(false);
+    let raf;
+    const t0 = performance.now();
+    const step = (now) => {
+      const x = 6 + (now - t0) / 1000;
+      setT(Math.min(10, x));
+      if (x < 10) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [fallback]);
+
+  const done = t >= 9.9;
+  const shown = done && ogReady; // 완성 뒤 글자가 얹힌 그림으로 바꾼다(길게 눌러 저장)
+  const footer = t >= 9.9;
+
+  // 그림 배율 s = max(W/1080, H/1920) — cover 로 잘린 뒤의 그림 좌표
+  let s = 0;
+  let y = 0;
+  if (box) {
+    s = Math.max(box.w / FRAME_W, box.h / FRAME_H);
+    const offY = (box.h - FRAME_H * s) / 2;
+    const top = typeof card.text_top === 'number' ? card.text_top : 0.12;
+    y = offY + top * FRAME_H * s;
+    // 아주 넓은 화면에서도 글자가 화면 밖으로 나가지 않게
+    y = Math.max(box.h * 0.04, Math.min(y, box.h * 0.8));
+  }
+  const g = ease(clamp01(t - 6)); // 6~7초 인사말
+  const n = ease(clamp01((t - 7) / 1.5)); // 7~8.5초 이름
+  const ts = textStyle(card.text_color === 'DARK');
+  const fontHref = `https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400&display=swap&text=${encodeURIComponent(`${card.greeting}${card.sender_name}`)}`;
+
+  return (
+    <>
+      <Head>
+        <link rel="preload" as="image" href={media(card.still_url)} />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link rel="stylesheet" href={fontHref} />
+      </Head>
+      <main className="fixed inset-0 flex items-center justify-center bg-black">
+        {/* 휴대폰은 화면 가득. 넓은 화면은 2:3 까지만 넓혀 카드가 너무 잘리지 않게(양옆 검정) */}
+        <div ref={boxRef} className="relative h-full overflow-hidden" style={{ width: 'min(100vw, calc(100dvh * 2 / 3))' }}>
+          {/* 정지 그림 먼저 — 빈 화면 없이 */}
+          <img src={media(card.still_url)} alt="" className="absolute inset-0 h-full w-full select-none object-cover"
+            style={{ opacity: playing && !done ? 0 : 1, transition: 'opacity .6s ease' }} />
+          {card.video_url && !fallback && (
+            <video
+              ref={videoRef}
+              src={media(card.video_url)}
+              poster={media(card.still_url)}
+              muted
+              playsInline
+              autoPlay
+              preload="auto"
+              disablePictureInPicture
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+              style={{ opacity: playing ? 1 : 0, transition: 'opacity .4s ease' }}
+            />
+          )}
+          {/* 완성 뒤 — 글자가 얹힌 카드 한 장(길게 눌러 저장하면 이 그림이 저장된다) */}
+          <img ref={ogRef} src={full} alt={`${card.sender_name}님이 행운을 건넸어요`}
+            className="absolute inset-0 h-full w-full select-none object-cover" onLoad={() => setOgReady(true)}
+            style={{ opacity: shown ? 1 : 0, transition: 'opacity 1s ease' }} />
+          {box && !shown && (
+            <div className="pointer-events-none absolute inset-x-0 flex flex-col items-center"
+              style={{ top: y, fontFamily: SERIF, fontWeight: 400 }}>
+              <div className="text-center"
+                style={{ ...ts, fontSize: GREET_PX * s, lineHeight: 1.3, maxWidth: Math.min(GREET_MAX * s, box.w * 0.9),
+                  opacity: g, transform: `translateY(${(1 - g) * 16 * s}px)`, wordBreak: 'keep-all' }}>
+                {card.greeting}
+              </div>
+              <div style={{ ...ts, marginTop: NAME_GAP * s, fontSize: NAME_PX * s, lineHeight: 1.2, letterSpacing: '0.3em', paddingLeft: '0.3em', opacity: n }}>
+                {card.sender_name}
+              </div>
+            </div>
+          )}
+          <div
+            className={`pointer-events-none absolute inset-x-0 bottom-[2.5%] text-center text-[11px] tracking-widest ${card.text_color === 'DARK' ? 'text-black/55' : 'text-white/60'}`}
+            style={{ opacity: footer ? 1 : 0, transition: 'opacity 1.2s ease' }}
+          >
+            풀리프
+          </div>
+        </div>
+      </main>
+    </>
+  );
+}
+
 export default function CloverCard({ card, code }) {
   // stage: 0 어스름 → 1 잎이 깨어남 → 2 빛 퍼짐 → 3 인사말 → 4 이름 → 5 완성
   const [stage, setStage] = useState(0);
@@ -195,9 +374,11 @@ export default function CloverCard({ card, code }) {
     if (el && el.complete && el.naturalWidth > 0) setOgReady(true);
   }, []);
 
+  const video = !!card.still_url; // 12-28 영상 카드(정지 그림이 있으면)
   useEffect(() => {
     // 연 횟수만 센다(누가 열었는지는 남기지 않는다)
     fetch(`${API}/api/v1/public/clover/${code}`).catch(() => {});
+    if (video) return undefined;
     const key = `clover:${code}`;
     let seen = false;
     try { seen = localStorage.getItem(key) === '1'; } catch {}
@@ -216,7 +397,7 @@ export default function CloverCard({ card, code }) {
       setTimeout(() => setFooter(true), 8000),
     ];
     return () => ts.forEach(clearTimeout);
-  }, [code]);
+  }, [code, video]);
 
   const title = `${card.sender_name}님이 행운을 건넸어요`;
   const full = `/api/og/clover?code=${code}`;
@@ -243,6 +424,7 @@ export default function CloverCard({ card, code }) {
         <meta property="og:image:height" content="1350" />
         <meta name="theme-color" content="#0B1324" />
       </Head>
+      {video ? <VideoCard card={card} code={code} /> : (
       <main className="fixed inset-0 flex items-center justify-center bg-[#05080F]">
         {/* 휴대폰(세로가 더 긴 화면)은 폭에, 넓은 화면은 높이에 맞춘다 — 카드가 잘리지 않게 */}
         <div className="relative overflow-hidden" style={{ aspectRatio: '9 / 16', width: 'min(100vw, calc(100dvh * 9 / 16))' }}>
@@ -320,6 +502,7 @@ export default function CloverCard({ card, code }) {
           </div>
         </div>
       </main>
+      )}
     </>
   );
 }
