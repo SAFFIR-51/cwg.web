@@ -195,6 +195,7 @@ const GREET_PX = 86;
 const GREET_LS = 6;
 const NAME_PX = 54;
 const NAME_LS = 16;
+const NAME_NUDGE = 8; // 이름 줄 세로 보정(1080 기준)
 const NAME_SERIF = "'Noto Serif KR', Georgia, 'Times New Roman', serif";
 const BOX_W = 920; // B 상자 폭
 const BOX_PAD_TOP = 110; // 인사말 가운데 → 상자 위
@@ -360,7 +361,10 @@ function VideoCard({ card, code }) {
                 <div style={{
                   position: 'absolute', left: '50%', width: BOX_W * s, marginLeft: (-BOX_W * s) / 2,
                   top: gy - BOX_PAD_TOP * s, height: ny - gy + (BOX_PAD_TOP + BOX_PAD_BOTTOM) * s,
-                  borderRadius: BOX_R * s, background: 'rgba(255,255,255,0.62)',
+                  // 확인용 영상처럼 유리 질감 — 뒤를 흐리게 비친다
+                  borderRadius: BOX_R * s, background: 'rgba(255,255,255,0.52)',
+                  backdropFilter: `blur(${Math.max(4, 14 * s)}px) saturate(1.1)`,
+                  WebkitBackdropFilter: `blur(${Math.max(4, 14 * s)}px) saturate(1.1)`,
                   border: `${Math.max(1, 2 * s)}px solid rgba(255,255,255,0.4)`, boxShadow: '0 6px 24px rgba(0,0,0,.10)',
                   boxSizing: 'border-box', opacity: g,
                 }} />
@@ -371,7 +375,8 @@ function VideoCard({ card, code }) {
                 {card.greeting}
               </div>
               <div style={{ ...line, ...ts, top: ny, fontFamily: NAME_SERIF, fontWeight: 700, fontSize: NAME_PX * s, letterSpacing: NAME_LS * s, paddingLeft: NAME_LS * s,
-                opacity: n, transform: 'translateY(-50%)' }}>
+                // 명조는 글자 칸 위쪽 여백이 커서 가운데가 위로 뜬다 — 확인용 영상과 맞춰 8 내린다
+                opacity: n, transform: `translateY(calc(-50% + ${NAME_NUDGE * s}px))` }}>
                 {card.sender_name}
               </div>
             </div>
