@@ -15,25 +15,26 @@ function loadFonts() {
     const dir = path.join(process.cwd(), 'assets', 'og');
     fonts = [
       { name: 'Pretendard', data: fs.readFileSync(path.join(dir, 'Pretendard-Regular.otf')), weight: 400, style: 'normal' },
+      { name: 'Pretendard', data: fs.readFileSync(path.join(dir, 'Pretendard-SemiBold.otf')), weight: 600, style: 'normal' },
       { name: 'Pretendard', data: fs.readFileSync(path.join(dir, 'Pretendard-Bold.otf')), weight: 700, style: 'normal' },
     ];
   }
   return fonts;
 }
 
-// 12-28 영상 카드 글자 — 받는 화면과 같은 명조(Noto Serif KR). 카드에 쓰인 글자만 Google Fonts 에서 받아 온다.
-// 못 받으면(망 · 시간 초과) Pretendard 로 그린다.
+// 12-28 영상 카드 이름 — 받는 화면과 같은 명조(Noto Serif KR 700). 이름 글자만 Google Fonts 에서 받아 온다.
+// 못 받으면(망 · 시간 초과) 고딕(Pretendard)으로 그린다.
 async function serifFont(text) {
   try {
     const css = await fetch(
-      `https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400&text=${encodeURIComponent(text)}`,
+      `https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&text=${encodeURIComponent(text)}`,
       { signal: AbortSignal.timeout(2500) },
     ).then((r) => (r.ok ? r.text() : ''));
     const m = /src: url\((.+?)\) format\('(?:truetype|opentype)'\)/.exec(css);
     if (!m) return null;
     const r = await fetch(m[1], { signal: AbortSignal.timeout(2500) });
     if (!r.ok) return null;
-    return { name: 'Noto Serif KR', data: await r.arrayBuffer(), weight: 400, style: 'normal' };
+    return { name: 'Noto Serif KR', data: await r.arrayBuffer(), weight: 700, style: 'normal' };
   } catch {
     return null;
   }
@@ -78,27 +79,32 @@ export default async function handler(req, res) {
         <div key="logo" style={{ position: 'absolute', left: 0, right: 0, top: z(150), display: 'flex', justifyContent: 'center', fontSize: z(40), letterSpacing: z(10), color: 'rgba(255,255,255,.88)', fontWeight: 700 }}>FULIF+</div>,
       ]
     : [<img key="img" src={media(card.image_url)} width={W} height={H} style={full} />];
-  // 12-28 영상 카드 — 정지 그림(완성 장면 · 글자 없음) 한 장 위에 글자 높이(text_top) · 글자 색대로 얹는다.
-  // 글자 크기 · 간격은 받는 화면(pages/clover/[code].js 의 GREET_PX · NAME_PX · NAME_GAP)과 같은 값.
+  // 12-28 영상 카드 — 정지 그림(완성 장면 · 글자 없음) 한 장 위에 카드 목록 규칙대로 글자를 얹는다.
+  //   text_top = 인사말 가운데 · name_top = 이름 가운데(없으면 +0.06) · LIGHT = A 흰 글씨 / DARK = B 흰 상자 위 진한 글씨
+  // 크기 · 간격 · 상자는 받는 화면(pages/clover/[code].js 의 GREET_PX … BOX_R)과 같은 값.
   const still = card.still_url ? media(card.still_url) : null;
   let extraFont = null;
-  if (still) extraFont = await serifFont(`${card.greeting}${card.sender_name}`);
+  if (still) extraFont = await serifFont(card.sender_name || '');
   const dark = card.text_color === 'DARK';
-  const ink = dark
-    ? { color: '#1B2A1B', textShadow: '0 0 4px rgba(255,255,255,.75), 0 0 12px rgba(255,255,255,.55)' }
-    : { color: '#FFFFFF', textShadow: '0 2px 10px rgba(0,0,0,.45)' };
-  const textTop = typeof card.text_top === 'number' ? card.text_top : 0.12;
+  const ink = dark ? { color: '#3A2F24' } : { color: '#FFFFFF', textShadow: '0 2px 10px rgba(0,0,0,.5)' };
+  const gt = typeof card.text_top === 'number' ? card.text_top : 0.17;
+  const nt = typeof card.name_top === 'number' ? card.name_top : gt + 0.06;
+  const gy = gt * H; // 인사말 가운데
+  const ny = nt * H; // 이름 가운데
+  // 줄 하나 — 가운데 높이를 중심으로 한 칸(높이 = 글자 크기의 2배)에 세로 가운데
+  const lineAt = (cy, size, extra, text) => (
+    <div style={{ position: 'absolute', left: 0, right: 0, top: Math.round(cy - size), height: size * 2, display: 'flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap', lineHeight: 1, fontSize: size, ...ink, ...extra }}>
+      {text}
+    </div>
+  );
   const stillBox = still ? (
     <div style={{ width: W, height: H, display: 'flex', position: 'relative', background: '#000', overflow: 'hidden' }}>
       <img src={still} width={W} height={H} style={full} />
-      <div style={{ position: 'absolute', left: 0, right: 0, top: Math.round(textTop * H), display: 'flex', flexDirection: 'column', alignItems: 'center', fontFamily: extraFont ? 'Noto Serif KR' : 'Pretendard', fontWeight: 400 }}>
-        <div style={{ display: 'flex', ...ink, fontSize: z(68), lineHeight: 1.3, textAlign: 'center', maxWidth: z(800), justifyContent: 'center', wordBreak: 'keep-all' }}>
-          {card.greeting}
-        </div>
-        <div style={{ display: 'flex', ...ink, marginTop: z(44), fontSize: z(40), lineHeight: 1.2, letterSpacing: z(12), paddingLeft: z(12) }}>
-          {card.sender_name}
-        </div>
-      </div>
+      {dark ? (
+        <div style={{ position: 'absolute', left: Math.round((W - z(920)) / 2), width: z(920), top: Math.round(gy - z(110)), height: Math.round(ny - gy + z(175)), display: 'flex', borderRadius: z(40), background: 'rgba(255,255,255,0.62)', border: `${Math.max(1, z(2))}px solid rgba(255,255,255,0.4)`, boxShadow: '0 6px 24px rgba(0,0,0,.10)' }} />
+      ) : null}
+      {lineAt(gy, z(86), { fontFamily: 'Pretendard', fontWeight: 600, letterSpacing: z(6), paddingLeft: z(6) }, card.greeting)}
+      {lineAt(ny, z(54), { fontFamily: extraFont ? 'Noto Serif KR' : 'Pretendard', fontWeight: 700, letterSpacing: z(16), paddingLeft: z(16) }, card.sender_name)}
     </div>
   ) : null;
   const cardBox = stillBox || (

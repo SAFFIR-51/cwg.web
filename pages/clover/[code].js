@@ -183,24 +183,36 @@ function LeafAwake({ leaf, light, active, done }) {
 // ── 12-28 디지털관 적용안 — 카드 영상 방식 ─────────────────────────────────────
 // 카드마다 10초 영상 + 정지 그림(완성 장면 · 글자 없음). 영상에는 글자가 없고 화면이 인사말 · 이름을 얹는다.
 //   0~4초 잎이 하나씩 · 4.7초 네 잎이 함께(영상) → 6~7초 인사말이 아래에서 떠오름 → 7~8.5초 이름 → 8.5~10초 머묾
-// 화면 채우기는 cover(검은 띠 없음 · 가운데 기준). 글자 높이(text_top)는 1080×1920 그림 위에서부터의 비율이라
+// 화면 채우기는 cover(검은 띠 없음 · 가운데 기준). 글자 높이는 1080×1920 그림 위에서부터의 비율이라
 // 잘라 채운 뒤에도 그림의 같은 자리에 오도록 그림 배율로 다시 계산한다.
+//   text_top = 인사말 줄의 가운데 · name_top = 이름 줄의 가운데(없으면 text_top + 0.06) — 카드 목록 값
+// 글자 방식(text_color): LIGHT = A 흰 글씨를 그림 위에 바로 · DARK = B 진한 글씨를 반투명 흰 상자 위에
 const FRAME_W = 1080;
 const FRAME_H = 1920;
-// 그림 기준 글자 크기(px, 1080 폭) — 시험 영상 두 편의 글자에 맞춤. /api/og/clover 와 같은 값
-const GREET_PX = 68;
-const NAME_PX = 40;
-const NAME_GAP = 44;
-const GREET_MAX = 800;
-const SERIF = "'Noto Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', serif";
+// 그림 기준 크기(px, 1080 폭) — 확인용 영상 48편에 맞춤. /api/og/clover 와 같은 값
+// 인사말(한글) 고딕 86px · 600 · 글자 사이 6px / 이름 명조 54px · 700 · 글자 사이 16px — 앱과 같은 최종값
+const GREET_PX = 86;
+const GREET_LS = 6;
+const NAME_PX = 54;
+const NAME_LS = 16;
+const NAME_SERIF = "'Noto Serif KR', Georgia, 'Times New Roman', serif";
+const BOX_W = 920; // B 상자 폭
+const BOX_PAD_TOP = 110; // 인사말 가운데 → 상자 위
+const BOX_PAD_BOTTOM = 65; // 이름 가운데 → 상자 아래
+const BOX_R = 40;
 
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const ease = (x) => 1 - (1 - x) ** 3;
 
 function textStyle(dark) {
-  return dark
-    ? { color: '#1B2A1B', textShadow: '0 0 4px rgba(255,255,255,.75), 0 0 12px rgba(255,255,255,.55)' }
-    : { color: '#FFFFFF', textShadow: '0 2px 10px rgba(0,0,0,.45), 0 0 2px rgba(0,0,0,.25)' };
+  return dark ? { color: '#3A2F24' } : { color: '#FFFFFF', textShadow: '0 2px 10px rgba(0,0,0,.5)' };
+}
+
+// 줄 가운데 높이(0~1) — name_top 이 없으면 인사말 가운데 + 0.06
+function lineTops(card) {
+  const g = typeof card.text_top === 'number' ? card.text_top : 0.17;
+  const n = typeof card.name_top === 'number' ? card.name_top : g + 0.06;
+  return [g, n];
 }
 
 function VideoCard({ card, code }) {
@@ -289,26 +301,34 @@ function VideoCard({ card, code }) {
 
   // 그림 배율 s = max(W/1080, H/1920) — cover 로 잘린 뒤의 그림 좌표
   let s = 0;
-  let y = 0;
+  let gy = 0; // 인사말 가운데(px)
+  let ny = 0; // 이름 가운데(px)
   if (box) {
     s = Math.max(box.w / FRAME_W, box.h / FRAME_H);
     const offY = (box.h - FRAME_H * s) / 2;
-    const top = typeof card.text_top === 'number' ? card.text_top : 0.12;
-    y = offY + top * FRAME_H * s;
-    // 아주 넓은 화면에서도 글자가 화면 밖으로 나가지 않게
-    y = Math.max(box.h * 0.04, Math.min(y, box.h * 0.8));
+    const [gt, nt] = lineTops(card);
+    gy = offY + gt * FRAME_H * s;
+    ny = offY + nt * FRAME_H * s;
+    // 아주 넓은 화면에서도 글자가 화면 밖으로 나가지 않게(두 줄을 함께 민다)
+    const lo = box.h * 0.04 + BOX_PAD_TOP * s;
+    const shift = gy < lo ? lo - gy : 0;
+    gy += shift;
+    ny += shift;
   }
-  const g = ease(clamp01(t - 6)); // 6~7초 인사말
+  const g = ease(clamp01(t - 6)); // 6~7초 인사말(B 상자도 같이)
   const n = ease(clamp01((t - 7) / 1.5)); // 7~8.5초 이름
-  const ts = textStyle(card.text_color === 'DARK');
-  const fontHref = `https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400&display=swap&text=${encodeURIComponent(`${card.greeting}${card.sender_name}`)}`;
+  const dark = card.text_color === 'DARK';
+  const ts = textStyle(dark);
+  const line = { position: 'absolute', left: 0, right: 0, textAlign: 'center', whiteSpace: 'nowrap', lineHeight: 1 };
+  // 이름만 명조 — 이름 글자만 Google Fonts 에서 받는다(못 받으면 Georgia 등)
+  const nameFontHref = `https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&display=swap&text=${encodeURIComponent(card.sender_name || '')}`;
 
   return (
     <>
       <Head>
         <link rel="preload" as="image" href={media(card.still_url)} />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link rel="stylesheet" href={fontHref} />
+        <link rel="stylesheet" href={nameFontHref} />
       </Head>
       <main className="fixed inset-0 flex items-center justify-center bg-black">
         {/* 휴대폰은 화면 가득. 넓은 화면은 2:3 까지만 넓혀 카드가 너무 잘리지 않게(양옆 검정) */}
@@ -335,14 +355,23 @@ function VideoCard({ card, code }) {
             className="absolute inset-0 h-full w-full select-none object-cover" onLoad={() => setOgReady(true)}
             style={{ opacity: shown ? 1 : 0, transition: 'opacity 1s ease' }} />
           {box && !shown && (
-            <div className="pointer-events-none absolute inset-x-0 flex flex-col items-center"
-              style={{ top: y, fontFamily: SERIF, fontWeight: 400 }}>
-              <div className="text-center"
-                style={{ ...ts, fontSize: GREET_PX * s, lineHeight: 1.3, maxWidth: Math.min(GREET_MAX * s, box.w * 0.9),
-                  opacity: g, transform: `translateY(${(1 - g) * 16 * s}px)`, wordBreak: 'keep-all' }}>
+            <div className="pointer-events-none absolute inset-0">
+              {dark && (
+                <div style={{
+                  position: 'absolute', left: '50%', width: BOX_W * s, marginLeft: (-BOX_W * s) / 2,
+                  top: gy - BOX_PAD_TOP * s, height: ny - gy + (BOX_PAD_TOP + BOX_PAD_BOTTOM) * s,
+                  borderRadius: BOX_R * s, background: 'rgba(255,255,255,0.62)',
+                  border: `${Math.max(1, 2 * s)}px solid rgba(255,255,255,0.4)`, boxShadow: '0 6px 24px rgba(0,0,0,.10)',
+                  boxSizing: 'border-box', opacity: g,
+                }} />
+              )}
+              {/* 각 줄은 자기 가운데 높이에 세로 가운데 */}
+              <div style={{ ...line, ...ts, top: gy, fontSize: GREET_PX * s, fontWeight: 600, letterSpacing: GREET_LS * s, paddingLeft: GREET_LS * s, opacity: g,
+                transform: `translateY(calc(-50% + ${(1 - g) * 16 * s}px))` }}>
                 {card.greeting}
               </div>
-              <div style={{ ...ts, marginTop: NAME_GAP * s, fontSize: NAME_PX * s, lineHeight: 1.2, letterSpacing: '0.3em', paddingLeft: '0.3em', opacity: n }}>
+              <div style={{ ...line, ...ts, top: ny, fontFamily: NAME_SERIF, fontWeight: 700, fontSize: NAME_PX * s, letterSpacing: NAME_LS * s, paddingLeft: NAME_LS * s,
+                opacity: n, transform: 'translateY(-50%)' }}>
                 {card.sender_name}
               </div>
             </div>
