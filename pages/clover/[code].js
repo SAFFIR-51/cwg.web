@@ -10,6 +10,7 @@
 import Head from 'next/head';
 import { useEffect, useRef, useState } from 'react';
 import { API, apiGet, media } from '../../lib/found';
+import { fitText } from '../../lib/cloverText';
 import { SITE_URL } from '../../lib/site';
 
 export async function getServerSideProps({ params, res }) {
@@ -321,6 +322,11 @@ function VideoCard({ card, code }) {
   const dark = card.text_color === 'DARK';
   const ts = textStyle(dark);
   const line = { position: 'absolute', left: 0, right: 0, textAlign: 'center', whiteSpace: 'nowrap', lineHeight: 1 };
+  // cover 로 양옆이 잘린 휴대폰 — 글자는 화면 폭 안(양옆 20px), 넘치면 그만큼 줄인다(12-27 실기기)
+  const maxW = box ? box.w - 40 : 0;
+  const gf = fitText(card.greeting, GREET_PX * s, GREET_LS * s, maxW);
+  const nf = fitText(card.sender_name, NAME_PX * s, NAME_LS * s, maxW);
+  const boxW = box ? Math.min(BOX_W * s, box.w - 16) : 0;
   // 이름만 명조 — 이름 글자만 Google Fonts 에서 받는다(못 받으면 Georgia 등)
   const nameFontHref = `https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&display=swap&text=${encodeURIComponent(card.sender_name || '')}`;
 
@@ -359,7 +365,7 @@ function VideoCard({ card, code }) {
             <div className="pointer-events-none absolute inset-0">
               {dark && (
                 <div style={{
-                  position: 'absolute', left: '50%', width: BOX_W * s, marginLeft: (-BOX_W * s) / 2,
+                  position: 'absolute', left: '50%', width: boxW, marginLeft: -boxW / 2,
                   top: gy - BOX_PAD_TOP * s, height: ny - gy + (BOX_PAD_TOP + BOX_PAD_BOTTOM) * s,
                   // 확인용 영상처럼 유리 질감 — 뒤를 흐리게 비친다
                   borderRadius: BOX_R * s, background: 'rgba(255,255,255,0.52)',
@@ -370,11 +376,11 @@ function VideoCard({ card, code }) {
                 }} />
               )}
               {/* 각 줄은 자기 가운데 높이에 세로 가운데 */}
-              <div style={{ ...line, ...ts, top: gy, fontSize: GREET_PX * s, fontWeight: 600, letterSpacing: GREET_LS * s, paddingLeft: GREET_LS * s, opacity: g,
+              <div style={{ ...line, ...ts, top: gy, fontSize: gf.size, fontWeight: 600, letterSpacing: gf.ls, paddingLeft: gf.ls, opacity: g,
                 transform: `translateY(calc(-50% + ${(1 - g) * 16 * s}px))` }}>
                 {card.greeting}
               </div>
-              <div style={{ ...line, ...ts, top: ny, fontFamily: NAME_SERIF, fontWeight: 700, fontSize: NAME_PX * s, letterSpacing: NAME_LS * s, paddingLeft: NAME_LS * s,
+              <div style={{ ...line, ...ts, top: ny, fontFamily: NAME_SERIF, fontWeight: 700, fontSize: nf.size, letterSpacing: nf.ls, paddingLeft: nf.ls,
                 // 명조는 글자 칸 위쪽 여백이 커서 가운데가 위로 뜬다 — 확인용 영상과 맞춰 8 내린다
                 opacity: n, transform: `translateY(calc(-50% + ${NAME_NUDGE * s}px))` }}>
                 {card.sender_name}

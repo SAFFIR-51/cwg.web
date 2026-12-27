@@ -2,6 +2,7 @@
 //   /api/og/clover?code=AbC123xYz0
 // 받는 화면의 「길게 눌러 이미지 저장」이 이 그림을 저장한다(같은 주소라 그림이 잘리지 않는다).
 // 카드 안에 버튼 · 홍보 문구 · 순번은 넣지 않는다.
+import { fitText, SAFE_W, SAFE_BOX_W } from '../../../lib/cloverText';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ImageResponse } from 'next/og';
@@ -97,14 +98,18 @@ export default async function handler(req, res) {
       {text}
     </div>
   );
+  // 휴대폰에서 받는 화면이 이 그림으로 바뀔 때도 cover 로 양옆이 잘린다 — 보이는 폭(약 880) 안에 맞춘다(12-27)
+  const gf = fitText(card.greeting, z(86), z(6), z(SAFE_W));
+  const nf = fitText(card.sender_name, z(54), z(16), z(SAFE_W));
+  const bw = z(SAFE_BOX_W);
   const stillBox = still ? (
     <div style={{ width: W, height: H, display: 'flex', position: 'relative', background: '#000', overflow: 'hidden' }}>
       <img src={still} width={W} height={H} style={full} />
       {dark ? (
-        <div style={{ position: 'absolute', left: Math.round((W - z(920)) / 2), width: z(920), top: Math.round(gy - z(110)), height: Math.round(ny - gy + z(175)), display: 'flex', borderRadius: z(40), background: 'rgba(255,255,255,0.62)', border: `${Math.max(1, z(2))}px solid rgba(255,255,255,0.4)`, boxShadow: '0 6px 24px rgba(0,0,0,.10)' }} />
+        <div style={{ position: 'absolute', left: Math.round((W - bw) / 2), width: bw, top: Math.round(gy - z(110)), height: Math.round(ny - gy + z(175)), display: 'flex', borderRadius: z(40), background: 'rgba(255,255,255,0.62)', border: `${Math.max(1, z(2))}px solid rgba(255,255,255,0.4)`, boxShadow: '0 6px 24px rgba(0,0,0,.10)' }} />
       ) : null}
-      {lineAt(gy, z(86), { fontFamily: 'Pretendard', fontWeight: 600, letterSpacing: z(6), paddingLeft: z(6) }, card.greeting)}
-      {lineAt(ny, z(54), { fontFamily: extraFont ? 'Noto Serif KR' : 'Pretendard', fontWeight: 700, letterSpacing: z(16), paddingLeft: z(16) }, card.sender_name)}
+      {lineAt(gy, gf.size, { fontFamily: 'Pretendard', fontWeight: 600, letterSpacing: gf.ls, paddingLeft: gf.ls }, card.greeting)}
+      {lineAt(ny, nf.size, { fontFamily: extraFont ? 'Noto Serif KR' : 'Pretendard', fontWeight: 700, letterSpacing: nf.ls, paddingLeft: nf.ls }, card.sender_name)}
     </div>
   ) : null;
   const cardBox = stillBox || (
