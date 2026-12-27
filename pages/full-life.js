@@ -118,7 +118,7 @@ export default function FullLife() {
           { label: '모든 회원 · FULIF · FULIF+', value: '20세트까지' },
         ]}
         note={{ title: '모든 응모권은 같은 확률이에요', body: 'FULIF든 FULIF+든, 응모권 1개의 가치는 같아요. 등록할 수 있는 세트도 똑같이 20세트예요.' }}
-        picture="/images/benefits/number-one-more-1110c.png"
+        picture="/images/benefits/number-one-more-1227.png"
       />
 
       {/* ⑤-1 내 생각 ONE MORE(12-26 새 구역 — 낙첨 ONE MORE 와 같은 틀, 오늘의 한 표 위) */}

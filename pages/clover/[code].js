@@ -206,7 +206,7 @@ const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const ease = (x) => 1 - (1 - x) ** 3;
 
 function textStyle(dark) {
-  return dark ? { color: '#3A2F24' } : { color: '#FFFFFF', textShadow: '0 2px 10px rgba(0,0,0,.5)' };
+  return dark ? { color: '#3A2F24', textShadow: '0 0 6px rgba(255,255,255,.85)' } : { color: '#FFFFFF', textShadow: '0 2px 10px rgba(0,0,0,.5)' };
 }
 
 // 줄 가운데 높이(0~1) — name_top 이 없으면 인사말 가운데 + 0.06

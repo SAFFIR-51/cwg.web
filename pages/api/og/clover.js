@@ -86,7 +86,7 @@ export default async function handler(req, res) {
   let extraFont = null;
   if (still) extraFont = await serifFont(card.sender_name || '');
   const dark = card.text_color === 'DARK';
-  const ink = dark ? { color: '#3A2F24' } : { color: '#FFFFFF', textShadow: '0 2px 10px rgba(0,0,0,.5)' };
+  const ink = dark ? { color: '#3A2F24', textShadow: '0 0 6px rgba(255,255,255,.85)' } : { color: '#FFFFFF', textShadow: '0 2px 10px rgba(0,0,0,.5)' };
   const gt = typeof card.text_top === 'number' ? card.text_top : 0.17;
   const nt = typeof card.name_top === 'number' ? card.name_top : gt + 0.06;
   const gy = gt * H; // 인사말 가운데
