@@ -55,7 +55,7 @@ export function ServiceOverview() {
 }
 
 export function DiscoveryHero() {
-  return <header className="discovery-hero"><div className="discovery-hero-copy"><p className="edition-eyebrow">FOUND AI</p><h1>일상에 필요한 것을,<br /><span>풀리가 찾아 드려요</span></h1><p className="edition-lead">내 생활권의 주유소 · 편의점 · 문화·전시 · 영화관 혜택을,<br />확인한 날짜와 함께 한곳에 정리해 드려요. FULIF · FULIF+ 모든 회원이 써요.</p><StoreBadges className="mt-8" /></div><div className="discovery-hero-visual"><div className="discovery-street"><Image src="/images/bright/found-neighborhood.png" alt="밝은 햇살 아래 파란 차양과 과일 상자가 놓인 동네 가게" fill priority sizes="(max-width: 767px) 100vw, 750px" quality={90} /></div><div className="discovery-device"><Phone src="/screens/found-v1119.png" alt="FOUND AI 생활권 혜택 앱 화면" /></div><span className="discovery-photo-caption">가까운 곳에서 발견하는 새로운 일상</span></div></header>;
+  return <header className="discovery-hero"><div className="discovery-hero-copy"><p className="edition-eyebrow">FOUND AI</p><h1>일상에 필요한 것을,<br /><span>풀리가 찾아 드려요</span></h1><p className="edition-lead">내 생활권의 주유소 · 편의점 · 문화·전시 · 영화관 혜택을,<br />확인한 날짜와 함께 한곳에 정리해 드려요. FULIF · FULIF+ 모든 회원이 써요.</p><StoreBadges className="mt-8" /></div><div className="discovery-hero-visual"><div className="discovery-street"><Image src="/images/bright/found-neighborhood.png" alt="밝은 햇살 아래 파란 차양과 과일 상자가 놓인 동네 가게" fill priority sizes="(max-width: 767px) 100vw, 750px" quality={90} /></div><div className="discovery-device"><Phone src="/screens/found-v1228.png" alt="FOUND AI 생활권 혜택 앱 화면" /></div><span className="discovery-photo-caption">가까운 곳에서 발견하는 새로운 일상</span></div></header>;
 }
 
 export function MembershipBenefits() {

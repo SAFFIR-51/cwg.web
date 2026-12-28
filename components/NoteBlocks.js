@@ -25,7 +25,7 @@ function StillLife() {
 
 function HomeScreen({ badge }) {
   return <div className="note-hero note-hero-home">
-    <div className="nh-home-phone"><Phone src="/screens/home-v1119.png" alt="풀리프 앱 홈 화면" /></div>
+    <div className="nh-home-phone"><Phone src="/screens/home-v1228.png" alt="풀리프 앱 홈 화면" /></div>
     <img className="nh-home-fuli" src="/mascot/pulli-profile-v2.png" alt="" />
     {badge && <span className="nh-home-badge">{badge}</span>}
   </div>;
@@ -211,12 +211,13 @@ function Slots({ b }) {
 }
 
 // 홈 화면 위 번호 자리(앱 홈 캡처 기준 위치, %)
-const HOME_MARKS = [[6, 24.5], [52.5, 24.5], [6, 46.5], [52.5, 46.5], [6, 70]];
+// 12-28 홈 화면(1월 11일 오픈 반영 W7) — 1 ONE MORE · 2 낙첨 · 3 내 생각 · 4 오늘의 한 표 · 5 경품 추첨 · 6 FOUND AI
+const HOME_MARKS = [[6, 38.5], [52.5, 38.5], [6, 59], [52.5, 59], [4, 72.5], [6, 86.5]];
 
 function HomeMap({ b }) {
   return <figure className="note-fig"><figcaption className="note-fig-title">{b.title}</figcaption>
     <div className="note-homemap">
-      <div className="note-homemap-shot"><img src="/screens/home-v1119.png" alt="번호를 붙인 풀리프 앱 홈 화면" loading="lazy" />{HOME_MARKS.map(([x, y], i) => <span key={i} style={{ left: `${x}%`, top: `${y}%` }} aria-hidden="true">{i + 1}</span>)}</div>
+      <div className="note-homemap-shot"><img src="/screens/home-map-v1228.png" alt="번호를 붙인 풀리프 앱 홈 화면" loading="lazy" />{HOME_MARKS.map(([x, y], i) => <span key={i} style={{ left: `${x}%`, top: `${y}%` }} aria-hidden="true">{i + 1}</span>)}</div>
       <ol>{b.items.map(([title, desc], i) => <li key={title}><span>{i + 1}</span><div><b>{title}</b><small>{desc}</small></div></li>)}</ol>
     </div>{b.foot && <p className="note-fig-caption">{b.foot}</p>}</figure>;
 }
@@ -297,7 +298,7 @@ function SevenDays({ b }) {
 // 폰 테두리는 작게 줄이면 섬 · 모서리가 뭉개진다(10-16) — 화면 위쪽만 카드로 잘라 보인다
 function VoteSample({ b }) {
   return <figure className="note-fig"><figcaption className="note-fig-title">{b.title}</figcaption>
-    <div className="note-vote"><div className="note-vote-shot"><img src="/screens/today-vote-v1119.png" alt="오늘의 한 표 앱 화면 — 요즘 내 삶의 BGM을 고른다면?" width={780} height={1688} loading="lazy" /></div><p>{lines(b.body)}</p></div></figure>;
+    <div className="note-vote"><div className="note-vote-shot"><img src="/screens/today-vote-v1228.png" alt="오늘의 한 표 앱 화면 — 요즘 내 삶의 BGM을 고른다면?" width={780} height={1688} loading="lazy" /></div><p>{lines(b.body)}</p></div></figure>;
 }
 
 // 알림 예시 — 아이콘 + 시각 · 출처 + 문장

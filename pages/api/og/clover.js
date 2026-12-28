@@ -2,7 +2,7 @@
 //   /api/og/clover?code=AbC123xYz0
 // 받는 화면의 「길게 눌러 이미지 저장」이 이 그림을 저장한다(같은 주소라 그림이 잘리지 않는다).
 // 카드 안에 버튼 · 홍보 문구 · 순번은 넣지 않는다.
-import { fitText, SAFE_W, SAFE_BOX_W } from '../../../lib/cloverText';
+import { fitText, SAFE_W, SAFE_BOX_W, SIGN_TEXT, SIGN_PX, SIGN_BOTTOM } from '../../../lib/cloverText';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ImageResponse } from 'next/og';
@@ -48,6 +48,24 @@ function hexA(hex, a) {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 
+// 서명(12-28 받는 분 화면 보완 2) — 34px(1080 기준) 굵은 명조 · 화면 아래 가운데. 받는 화면 SIGN_* 와 같은 값
+//   A(LIGHT) 흰 글씨 + 부드러운 그림자 · 아래 300px 옅은 어둠(0 → 45%) / B(DARK) 작은 유리 띠 + 갈색 #3C2E18
+function signature(dark, font, W, H) {
+  const cy = H - SIGN_BOTTOM;
+  const text = (
+    <div style={{ display: 'flex', fontFamily: font, fontWeight: 700, fontSize: SIGN_PX, letterSpacing: 2, whiteSpace: 'pre',
+      color: dark ? '#3C2E18' : '#FFFFFF', textShadow: dark ? 'none' : '0 2px 8px rgba(0,0,0,.45)' }}>{SIGN_TEXT}</div>
+  );
+  return [
+    dark ? null : <div key="shade" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 300, display: 'flex', background: 'linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.45))' }} />,
+    <div key="sign" style={{ position: 'absolute', left: 0, right: 0, top: cy - 40, height: 80, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      {dark ? (
+        <div style={{ display: 'flex', alignItems: 'center', height: 72, padding: '0 40px', borderRadius: 36, background: 'rgba(255,255,255,0.62)', border: '2px solid rgba(255,255,255,0.4)', boxShadow: '0 6px 24px rgba(0,0,0,.10)' }}>{text}</div>
+      ) : text}
+    </div>,
+  ];
+}
+
 export default async function handler(req, res) {
   const code = String(req.query.code || '');
   if (!/^[A-Za-z0-9]{4,16}$/.test(code)) {
@@ -62,6 +80,8 @@ export default async function handler(req, res) {
   // 카카오톡 미리보기(?v=kakao, 12-25) — 세로가 긴 9:16 그림은 카톡이 위아래를 자를 수 있다
   // (인사말 · 이름이 잘린다). 4:5(1080×1350) 바탕 가운데에 카드 전체를 줄여 넣는다.
   const kakao = req.query.v === 'kakao';
+  // 「카드 저장하기」(12-28 받는 분 화면 보완 4) — 1080×1920 JPG 한 장 · 인사말 · 이름 · 서명 「FULIF+ · 행운의 정원」
+  const save = req.query.v === 'save';
   const OW = 1080;
   const OH = kakao ? 1350 : 1920;
   const k = kakao ? OH / 1920 : 1; // 카드 줄임 비율
@@ -85,7 +105,7 @@ export default async function handler(req, res) {
   // 크기 · 간격 · 상자는 받는 화면(pages/clover/[code].js 의 GREET_PX … BOX_R)과 같은 값.
   const still = card.still_url ? media(card.still_url) : null;
   let extraFont = null;
-  if (still) extraFont = await serifFont(card.sender_name || '');
+  if (still) extraFont = await serifFont(`${card.sender_name || ''}${SIGN_TEXT}`);
   const dark = card.text_color === 'DARK';
   const ink = dark ? { color: '#3A2F24', textShadow: '0 0 6px rgba(255,255,255,.85)' } : { color: '#FFFFFF', textShadow: '0 2px 10px rgba(0,0,0,.5)' };
   const gt = typeof card.text_top === 'number' ? card.text_top : 0.17;
@@ -110,6 +130,7 @@ export default async function handler(req, res) {
       ) : null}
       {lineAt(gy, gf.size, { fontFamily: 'Pretendard', fontWeight: 600, letterSpacing: gf.ls, paddingLeft: gf.ls }, card.greeting)}
       {lineAt(ny, nf.size, { fontFamily: extraFont ? 'Noto Serif KR' : 'Pretendard', fontWeight: 700, letterSpacing: nf.ls, paddingLeft: nf.ls }, card.sender_name)}
+      {save ? signature(dark, extraFont ? 'Noto Serif KR' : 'Pretendard', W, H) : null}
     </div>
   ) : null;
   const cardBox = stillBox || (
@@ -137,7 +158,24 @@ export default async function handler(req, res) {
     ) : cardBox,
     { width: OW, height: OH, fonts: extraFont ? [...loadFonts(), extraFont] : loadFonts() },
   );
-  const buf = Buffer.from(await img.arrayBuffer());
+  let buf = Buffer.from(await img.arrayBuffer());
+  if (save) {
+    // JPG 로 — sharp 를 못 쓰면(빌드 환경) PNG 그대로
+    let type = 'image/png';
+    let ext = 'png';
+    try {
+      const sharp = (await import('sharp')).default;
+      buf = await sharp(buf).jpeg({ quality: 90, mozjpeg: true }).toBuffer();
+      type = 'image/jpeg';
+      ext = 'jpg';
+    } catch {}
+    res.setHeader('Content-Type', type);
+    const name = `풀리프 행운의 정원 카드.${ext}`;
+    if (req.query.dl === '1') res.setHeader('Content-Disposition', `attachment; filename="fulif-clover.${ext}"; filename*=UTF-8''${encodeURIComponent(name)}`);
+    res.setHeader('Cache-Control', still && !extraFont ? 'public, s-maxage=300, max-age=60' : 'public, s-maxage=86400, max-age=3600, immutable');
+    res.status(200).send(buf);
+    return;
+  }
   res.setHeader('Content-Type', 'image/png');
   // 카드는 만든 순간 그대로라 오래 두어도 된다
   // 명조를 못 받아 Pretendard 로 그린 그림은 짧게만 둔다 — 다음 요청에서 다시 그린다

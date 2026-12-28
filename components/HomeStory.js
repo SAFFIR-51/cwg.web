@@ -78,7 +78,7 @@ function IntroScene() {
 const SERVICES = [
   {title:'ONE MORE',desc:'받은 쿠폰을 사진이나 공유로 등록하면 보관함에 모이고, 만료 전에 알려드려요. 등록 세 번이면 응모권 1개. 다 쓴 쿠폰은 사용완료하면 10P, 다녀온 티켓은 등록하면 바로 10P.',screen:'one-more',label:'내 쿠폰 · 내 티켓',value:'한 번 더 쓰기',href:'/full-life#one-more'},
   {title:'낙첨 ONE MORE',desc:'지난 회차 번호 1세트마다 브랜드 파트너 5초를 보면 경품 응모권 1개를 받아요. 등록은 토요일 20:50부터 목요일 20:00까지예요.',screen:'number-one-more',label:'지난 회차 번호 1세트',value:'5초 보면 응모권 1개',href:'/full-life#number-one-more'},
-  {title:'오늘의 한 표',desc:'하루 세 번, 정답은 없어요. 가볍게 하나씩 고르면 10P. 답하고 나면 다른 회원들은 어떻게 골랐는지도 볼 수 있어요.',screen:'today-vote-v1119',label:'오늘의 질문 세 가지',value:'모두 고르면 10P',href:'/full-life#vote'},
+  {title:'오늘의 한 표',desc:'하루 세 번, 정답은 없어요. 가볍게 하나씩 고르면 10P. 답하고 나면 다른 회원들은 어떻게 골랐는지도 볼 수 있어요.',screen:'today-vote-v1228',label:'오늘의 질문 세 가지',value:'모두 고르면 10P',href:'/full-life#vote'},
   {title:'경품 추첨',desc:'낙첨 ONE MORE는 매주 목요일 20:30, ONE MORE는 매달 마지막 목요일 20:30에 추첨해요. 모든 응모권은 같은 확률이고, 당첨된 경품은 보관함에 넣어드려요.',screen:'prize-draw',label:'모든 회원에게',value:'같은 응모권 확률',href:'/full-life#draw'},
 ];
 
@@ -94,7 +94,7 @@ function ServiceScene() {
 
 function FoundScene() {
   return <section id="found"><div className="life-scene"><Image src="/images/bright/found-neighborhood.png" alt="파란 차양과 신선한 과일이 있는 햇살 가득한 동네 가게" fill sizes="100vw" quality={90} /><div className="life-scene-shade" /><div className="life-scene-copy"><p>FOUND AI</p><h2>찾지 않아도,<br />먼저 찾아와요</h2><span>내 생활권의 편의점 · 마트 · 주유소 혜택을<br />풀리가 찾아 정리해 드려요.</span></div></div>
-    <div className="found-story-detail"><div className="found-story-phone"><Phone src="/screens/found-v1119.png" alt="생활권 혜택을 보여주는 FOUND AI 앱 화면" /></div><div><h2 className="story-heading">내 생활권 혜택,<br />풀리가 먼저 찾아요</h2><div className="story-found-promises"><div><h3>찾지 않으셔도 돼요</h3><p>회원님이 검색하지 않아도 풀리프가 먼저 찾아 정리해 드려요.</p></div><div><h3>없는 혜택은 만들지 않아요</h3><p>확인된 것만 올려요. 확인한 날짜를 함께 적어드려요.</p></div><div><h3>위치를 따라다니지 않아요</h3><p>한 번 정하신 지역만 사용하고, 실시간 위치는 보지 않아요.</p></div></div><StoryLink href="/found-ai">FOUND AI 자세히 보기</StoryLink></div></div>
+    <div className="found-story-detail"><div className="found-story-phone"><Phone src="/screens/found-v1228.png" alt="생활권 혜택을 보여주는 FOUND AI 앱 화면" /></div><div><h2 className="story-heading">내 생활권 혜택,<br />풀리가 먼저 찾아요</h2><div className="story-found-promises"><div><h3>찾지 않으셔도 돼요</h3><p>회원님이 검색하지 않아도 풀리프가 먼저 찾아 정리해 드려요.</p></div><div><h3>없는 혜택은 만들지 않아요</h3><p>확인된 것만 올려요. 확인한 날짜를 함께 적어드려요.</p></div><div><h3>위치를 따라다니지 않아요</h3><p>한 번 정하신 지역만 사용하고, 실시간 위치는 보지 않아요.</p></div></div><StoryLink href="/found-ai">FOUND AI 자세히 보기</StoryLink></div></div>
   </section>;
 }
 

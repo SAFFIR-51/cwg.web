@@ -4,13 +4,16 @@
 //
 // 가장 중요한 것은 받는 분이 카드를 「보는 순간」이다 — 링크를 열면 클로버가 피어나고 보낸 사람 이름이 떠오른다.
 // 처음 열 때 한 번만 연출(5초 남짓), 그다음부터는 완성 화면(날리는 것은 계속 천천히).
-// 받는 분 배려: 광고 · 가입 강요 · 버튼 없음. 몇 초 뒤 맨 아래 작은 글씨 「풀리프」 한 줄만.
-// 완성된 카드를 길게 눌러 이미지로 저장할 수 있다(/api/og/clover 가 글자를 얹은 그림).
+// 받는 분 배려: 광고 · 가입 강요 없음.
+// 12-28 받는 분 화면 보완 — 영상 카드는 8.5초에 서명 「FULIF+ · 행운의 정원」, 10초 영상이 끝나면 아래에서 판이 올라와
+// 「카드 저장하기」(/api/og/clover?v=save — 인사말 · 이름 · 서명이 든 1080×1920 JPG) · 「나도 행운 건네기 ›」(앱 행운의 정원 · 없으면 스토어).
+// 영상 화면을 누르면 처음부터 다시. (옛 그림 카드는 예전처럼 맨 아래 「풀리프」 · 길게 눌러 저장)
 // 고유 번호(seed)로 날리는 것의 자리 · 흐름이 카드마다 다르다. 번호는 화면에 보이지 않는다.
 import Head from 'next/head';
 import { useEffect, useRef, useState } from 'react';
-import { API, apiGet, media } from '../../lib/found';
-import { fitText } from '../../lib/cloverText';
+import { API, apiGet, media, openInApp } from '../../lib/found';
+import { detectDevice } from '../../lib/device';
+import { fitText, SIGN_TEXT, SIGN_PX, SIGN_BOTTOM } from '../../lib/cloverText';
 import { SITE_URL } from '../../lib/site';
 
 export async function getServerSideProps({ params, res }) {
@@ -224,9 +227,12 @@ function VideoCard({ card, code }) {
   const [playing, setPlaying] = useState(false); // 영상이 실제로 돌기 시작했나 → 정지 그림을 걷는다
   const [fallback, setFallback] = useState(!card.video_url); // 자동 재생 실패 · 영상 없음 → 정지 그림 + 시계로 글자
   const [t, setT] = useState(0); // 시간표의 지금(초) — 영상이면 video.currentTime(멈칫해도 글자가 맞는다)
-  const [ogReady, setOgReady] = useState(false);
-  const ogRef = useRef(null);
-  const full = `/api/og/clover?code=${code}`;
+  const [run, setRun] = useState(0); // 다시 보기 횟수 — 바뀌면 처음부터
+  const [saveView, setSaveView] = useState(false); // 아이폰 · 카톡 — 완성 그림을 크게 띄워 꾹 눌러 저장
+  const [toast, setToast] = useState('');
+  const panelRef = useRef(null);
+  const [panelH, setPanelH] = useState(0);
+  const saveUrl = `/api/og/clover?code=${code}&v=save`;
 
   // 화면(카드 칸) 크기
   useEffect(() => {
@@ -239,10 +245,15 @@ function VideoCard({ card, code }) {
     return () => ro.disconnect();
   }, []);
 
-  // 캐시에서 먼저 받아진 완성 그림은 onLoad 전에 끝나 있다
+  // 버튼 판 높이 — 서명이 판 바로 위로 함께 올라간다
   useEffect(() => {
-    const el = ogRef.current;
-    if (el && el.complete && el.naturalWidth > 0) setOgReady(true);
+    const el = panelRef.current;
+    if (!el) return undefined;
+    const fit = () => setPanelH(el.offsetHeight);
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
   }, []);
 
   // 영상 재생 — 막히면(저전력 모드 · 데이터 절약 등) 정지 그림으로. 6초 안에 못 돌아도 정지 그림으로.
@@ -295,11 +306,47 @@ function VideoCard({ card, code }) {
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [fallback]);
+  }, [fallback, run]);
 
-  const done = t >= 9.9;
-  const shown = done && ogReady; // 완성 뒤 글자가 얹힌 그림으로 바꾼다(길게 눌러 저장)
-  const footer = t >= 9.9;
+  const done = t >= 9.9; // 10초 영상이 끝남 → 버튼 판이 올라온다
+
+  // 영상 화면을 누르면 처음부터 다시(12-28 받는 분 화면 보완 3)
+  const replay = () => {
+    if (saveView) return;
+    setT(0);
+    const v = videoRef.current;
+    if (!fallback && v) {
+      try { v.currentTime = 0; v.play(); } catch {}
+    } else {
+      setRun((r) => r + 1);
+    }
+  };
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 2400);
+  };
+
+  // 카드 저장하기 — 안드로이드는 바로 내려받기, 아이폰 · 카톡 안 브라우저(아이폰)는 큰 그림을 띄워 꾹 눌러 저장
+  const save = (e) => {
+    e.stopPropagation();
+    if (detectDevice() === 'android') {
+      const a = document.createElement('a');
+      a.href = `${saveUrl}&dl=1`;
+      a.download = '풀리프 행운의 정원 카드.jpg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('카드를 사진첩에 담았어요');
+      return;
+    }
+    setSaveView(true);
+  };
+
+  const sendMine = (e) => {
+    e.stopPropagation();
+    openInApp('/clover');
+  };
 
   // 그림 배율 s = max(W/1080, H/1920) — cover 로 잘린 뒤의 그림 좌표
   let s = 0;
@@ -319,6 +366,7 @@ function VideoCard({ card, code }) {
   }
   const g = ease(clamp01(t - 6)); // 6~7초 인사말(B 상자도 같이)
   const n = ease(clamp01((t - 7) / 1.5)); // 7~8.5초 이름
+  const sg = ease(clamp01((t - 8.5) / 0.5)); // 8.5~9초 서명
   const dark = card.text_color === 'DARK';
   const ts = textStyle(dark);
   const line = { position: 'absolute', left: 0, right: 0, textAlign: 'center', whiteSpace: 'nowrap', lineHeight: 1 };
@@ -339,7 +387,7 @@ function VideoCard({ card, code }) {
       </Head>
       <main className="fixed inset-0 flex items-center justify-center bg-black">
         {/* 휴대폰은 화면 가득. 넓은 화면은 2:3 까지만 넓혀 카드가 너무 잘리지 않게(양옆 검정) */}
-        <div ref={boxRef} className="relative h-full overflow-hidden" style={{ width: 'min(100vw, calc(100dvh * 2 / 3))' }}>
+        <div ref={boxRef} className="relative h-full overflow-hidden" style={{ width: 'min(100vw, calc(100dvh * 2 / 3))' }} onClick={replay}>
           {/* 정지 그림 먼저 — 빈 화면 없이 */}
           <img src={media(card.still_url)} alt="" className="absolute inset-0 h-full w-full select-none object-cover"
             style={{ opacity: playing && !done ? 0 : 1, transition: 'opacity .6s ease' }} />
@@ -357,11 +405,7 @@ function VideoCard({ card, code }) {
               style={{ opacity: playing ? 1 : 0, transition: 'opacity .4s ease' }}
             />
           )}
-          {/* 완성 뒤 — 글자가 얹힌 카드 한 장(길게 눌러 저장하면 이 그림이 저장된다) */}
-          <img ref={ogRef} src={full} alt={`${card.sender_name}님이 행운을 건넸어요`}
-            className="absolute inset-0 h-full w-full select-none object-cover" onLoad={() => setOgReady(true)}
-            style={{ opacity: shown ? 1 : 0, transition: 'opacity 1s ease' }} />
-          {box && !shown && (
+          {box && (
             <div className="pointer-events-none absolute inset-0">
               {dark && (
                 <div style={{
@@ -387,12 +431,54 @@ function VideoCard({ card, code }) {
               </div>
             </div>
           )}
-          <div
-            className={`pointer-events-none absolute inset-x-0 bottom-[2.5%] text-center text-[11px] tracking-widest ${card.text_color === 'DARK' ? 'text-black/55' : 'text-white/60'}`}
-            style={{ opacity: footer ? 1 : 0, transition: 'opacity 1.2s ease' }}
-          >
-            풀리프
+          {/* 서명 — 8.5초(이름 다음) · 0.5초 동안 서서히 · 끝까지. A 는 아래 300px 옅은 어둠 */}
+          {box && !dark && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-0"
+              style={{ height: 300 * s, background: 'linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.45))', opacity: sg }} />
+          )}
+          {box && (
+            <div className="pointer-events-none absolute inset-x-0 flex justify-center"
+              style={{ bottom: done ? panelH + 14 : Math.max(16, SIGN_BOTTOM * s - SIGN_PX * s), opacity: sg, transition: 'bottom .5s cubic-bezier(.2,.8,.2,1)' }}>
+              <span style={{
+                fontFamily: NAME_SERIF, fontWeight: 700, fontSize: Math.max(12, SIGN_PX * s), letterSpacing: 2 * s, whiteSpace: 'pre', lineHeight: 1,
+                ...(dark
+                  ? { color: '#3C2E18', padding: `${Math.max(7, 19 * s)}px ${Math.max(14, 40 * s)}px`, borderRadius: 999, background: 'rgba(255,255,255,0.52)',
+                      backdropFilter: 'blur(10px) saturate(1.1)', WebkitBackdropFilter: 'blur(10px) saturate(1.1)', border: '1px solid rgba(255,255,255,0.4)', boxShadow: '0 6px 24px rgba(0,0,0,.10)' }
+                  : { color: '#FFFFFF', textShadow: '0 2px 8px rgba(0,0,0,.45)' }),
+              }}>{SIGN_TEXT}</span>
+            </div>
+          )}
+          {/* 영상이 끝나면 아래에서 흰 판 — 카드 저장하기 · 나도 행운 건네기 */}
+          <div ref={panelRef} className="absolute inset-x-0 bottom-0 rounded-t-[22px] bg-white px-4 pt-4 text-center shadow-[0_-8px_30px_rgba(0,0,0,.12)]"
+            style={{ paddingBottom: 'calc(14px + env(safe-area-inset-bottom))', transform: `translateY(${done ? 0 : 110}%)`, transition: 'transform .5s cubic-bezier(.2,.8,.2,1)' }}
+            onClick={(e) => e.stopPropagation()}>
+            <div className="flex gap-2.5">
+              <button type="button" onClick={save}
+                className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-[14px] bg-[#F2F4F7] text-[16px] font-bold text-[#191F28]">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14" stroke="#191F28" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                카드 저장하기
+              </button>
+              <button type="button" onClick={sendMine}
+                className="flex h-[52px] flex-1 items-center justify-center rounded-[14px] bg-[#0A6CFF] text-[16px] font-bold text-white">
+                나도 행운 건네기 ›
+              </button>
+            </div>
+            <p className="mt-3 text-[13px] text-[#8B95A1]">풀리프 앱에서 매주 새로운 클로버를 건넬 수 있어요</p>
           </div>
+          {saveView && (
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-black/90 p-6" onClick={(e) => { e.stopPropagation(); setSaveView(false); }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={saveUrl} alt="풀리프 행운의 정원 카드" className="max-h-[78%] w-auto rounded-[12px] shadow-2xl" style={{ WebkitTouchCallout: 'default' }}
+                onClick={(e) => e.stopPropagation()} />
+              <p className="text-center text-[15px] font-semibold text-white">이미지를 꾹 눌러 사진에 저장하세요</p>
+              <button type="button" className="rounded-full bg-white/15 px-5 py-2 text-[14px] text-white" onClick={(e) => { e.stopPropagation(); setSaveView(false); }}>닫기</button>
+            </div>
+          )}
+          {toast && (
+            <div className="pointer-events-none absolute inset-x-0 z-30 flex justify-center" style={{ bottom: panelH + 70 }}>
+              <span className="rounded-full bg-black/75 px-4 py-2 text-[14px] text-white">{toast}</span>
+            </div>
+          )}
         </div>
       </main>
     </>
