@@ -147,7 +147,6 @@ export default function FullLife() {
       <Section id="playground" tone="gray" className="scroll-mt-20">
         <SectionHead eyebrow="풀리프 놀이터" title={'게임도 하고,\n번호도 만들고'} />
         <PlaygroundTiles />
-        <Fine className="mt-5">번호 기능은 번호를 고르는 재미를 위한 것으로, 당첨 확률을 높여주지 않아요.<br />넘버 센스 파워는 매일 06:00 · 18:00에 채워져요.</Fine>
       </Section>
 
       {/* ⑦ 포인트 */}

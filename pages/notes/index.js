@@ -4,7 +4,6 @@ import { useRouter } from 'next/router';
 import Seo from '../../components/Seo';
 import { NoteCover, ClosingCTA } from '../../components/SubpageDesign';
 import { CATEGORIES, SERIES, NOTES, seriesStatus, kstToday } from '../../lib/notes';
-import { BLOG_URL } from '../../lib/site';
 
 const PREVIEW = 3;
 
@@ -76,7 +75,7 @@ export default function Notes({ episodes }) {
       <p className="journal-series-note mt-6 text-center">오픈 후 카테고리 글은 매주 목요일에 올라와요.</p>
     </section>
     <ClosingCTA title={<>다음 노트도,<br />풀리가 먼저 적어둘게요</>} mascot="/mascot/v3/fuli-meadow.jpg" mascotAlt="클로버 들판에서 손을 흔드는 풀리">
-      <div className="mt-7 flex flex-wrap gap-3">{BLOG_URL ? <a className="btn-secondary" href={BLOG_URL} target="_blank" rel="noopener noreferrer">네이버 블로그에서 보기</a> : <span className="btn-secondary cursor-default opacity-60" aria-disabled="true">네이버 블로그 준비 중</span>}<Link className="btn-primary" href="/download">다운로드</Link></div>
+      {/* 12-28 W6 — 「네이버 블로그 준비 중 · 다운로드」 삭제(블로그는 열릴 때 따로) */}
       <p className="mt-6 text-[15px] font-semibold text-blue">Have a Fuli Day!</p>
     </ClosingCTA>
   </div>;

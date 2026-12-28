@@ -158,7 +158,7 @@
 .ch-dots li:first-child { border-top:0; }
 .ch-dots li::before { content:''; position:absolute; left:2px; top:23px; width:6px; height:6px; border-radius:50%; background:var(--ch-blue); }
 .ch-season { margin-top:20px; }
-.ch-season-bar { display:grid; grid-template-columns:13fr 12fr; gap:4px; }
+.ch-season-bar { display:grid; grid-template-columns:12fr 12fr; gap:4px; }
 .ch-season-bar span { padding:11px 12px; border-radius:10px; text-align:center; font-size:13px; font-weight:700; background:#eef1f6; color:#6b7684; }
 .ch-season-bar span.is-first { background:var(--ch-blue); color:#fff; }
 .ch-season-ticks { position:relative; height:18px; margin-top:6px; font-size:12px; color:#8b95a1; }

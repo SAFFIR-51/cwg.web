@@ -218,7 +218,7 @@ function HomeMap({ b }) {
     <div className="note-homemap">
       <div className="note-homemap-shot"><img src="/screens/home-v1119.png" alt="번호를 붙인 풀리프 앱 홈 화면" loading="lazy" />{HOME_MARKS.map(([x, y], i) => <span key={i} style={{ left: `${x}%`, top: `${y}%` }} aria-hidden="true">{i + 1}</span>)}</div>
       <ol>{b.items.map(([title, desc], i) => <li key={title}><span>{i + 1}</span><div><b>{title}</b><small>{desc}</small></div></li>)}</ol>
-    </div></figure>;
+    </div>{b.foot && <p className="note-fig-caption">{b.foot}</p>}</figure>;
 }
 
 function StepList({ b }) {
@@ -228,7 +228,7 @@ function StepList({ b }) {
 function Table({ b }) {
   return <figure className="note-fig note-fig-table">
     <table className="note-table"><thead><tr>{b.head.map((h) => <th scope="col" key={h}>{h}</th>)}</tr></thead>
-      <tbody>{b.rows.map((r) => <tr key={r.what}><th scope="row">{r.what}{r.whatSub && <small>{r.whatSub}</small>}</th><td>{lines(r.when)}{r.whenSub && <small>{r.whenSub}</small>}</td><td>{lines(r.then)}</td></tr>)}</tbody></table>
+      <tbody>{b.rows.map((r) => <tr key={r.what} className={r.isNew ? 'is-new' : undefined}><th scope="row">{r.what}{r.isNew && <em className="note-new-tag">새로</em>}{r.whatSub && <small>{r.whatSub}</small>}</th><td>{lines(r.when)}{r.whenSub && <small>{r.whenSub}</small>}</td>{b.head.length > 2 && <td>{lines(r.then)}</td>}</tr>)}</tbody></table>
     {b.caption && <p className="note-fig-caption">{b.caption}</p>}</figure>;
 }
 

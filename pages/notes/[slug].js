@@ -65,7 +65,7 @@ export default function NoteDetail({ note, related }) {
           {note.fuliNotes && <FuliNotes data={note.fuliNotes} />}
           {note.storeBadges && <NoteStoreBadges data={note.storeBadges} />}
           {note.fuliSays && <FuliSays text={note.fuliSays} />}
-          {note.comment && <NoteComments key={note.slug} slug={note.slug} prompt={note.comment} />}
+          {note.comment && <NoteComments key={note.slug} slug={note.commentSlug || note.slug} prompt={note.comment} />}
           {/* ⑨ 함께 보면 좋아요 */}
           {related.length > 0 && <Related items={related} />}
           {/* 출처(참고) — 글 맨 끝(10-21 추가 글 2편) */}

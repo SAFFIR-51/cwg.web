@@ -233,6 +233,9 @@
 .note-table tbody th { font-weight: 700; color: #191f28; }
 .note-table td { color: #333d4b; }
 .note-table small { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; color: #66717f; }
+/* 12-28 W7 — 새 줄(내 생각 · 오늘의 한 표) 노란 바탕 + 주황 「새로」 */
+.note-table tr.is-new th, .note-table tr.is-new td { background: #fff8d6; }
+.note-table .note-new-tag { display: table; margin-top: 6px; padding: 2px 7px; border-radius: 5px; background: #f2711c; color: #fff; font-size: 11px; font-weight: 800; font-style: normal; }
 .note-fig-table .note-fig-caption { padding: 0 14px 14px; margin-top: 4px !important; }
 .note-timeline { position: relative; display: grid; gap: 18px; padding-left: 26px; }
 .note-timeline::before { content: ''; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: #c7dafc; }

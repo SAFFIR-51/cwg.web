@@ -115,7 +115,8 @@ export function ThoughtCard() {
   );
 }
 
-// 놀이터 — 넘버 센스 · 브랜드 센스(NEW) · 챔피언십 번호 만들기(영상 링크) · 챔피언십(모든 회원) · 럭키 스코어(FULIF+)
+// 놀이터 — 넘버 센스 · 브랜드 센스 · 챔피언십 번호 만들기(영상 링크) · 챔피언십(모든 회원) · 럭키 스코어(FULIF+) · 디지털관(FULIF+)
+// 12-28 1월 11일 오픈 적용안 W4: 브랜드 센스 NEW 삭제 · 맨 아래 작은 글씨 두 줄을 각 카드 안으로 · 디지털관 카드로 마무리
 // 12-26: 챔피언십(모든 회원 · 매주 10세트)과 럭키 스코어(FULIF+)를 나눔
 export function PlaygroundTiles() {
   return (
@@ -124,9 +125,9 @@ export function PlaygroundTiles() {
         <Art name="memory" sizes="72px" />
         <h3>넘버 센스</h3>
         <p>잠깐 본 번호를 기억해 찾아요. 성공한 단계만큼 포인트가 바로 쌓이고, 실패해도 사라지지 않아요.</p>
+        <p className="fl-tile-note">넘버 센스 파워는 매일 06:00 · 18:00에 채워져요.</p>
       </article>
       <article className="fl-tile reveal">
-        <span className="fl-badge fl-badge-new">NEW</span>
         <span className="fl-cardgrid" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i} className={[1, 3, 5, 7].includes(i) ? 'on' : ''} />)}</span>
         <h3>브랜드 센스</h3>
         <p>어제 만난 브랜드부터 떠올리고, 단계마다 3라운드. 틀려도 3번까지 다시 할 수 있어요.</p>
@@ -135,6 +136,7 @@ export function PlaygroundTiles() {
         <Art name="number" sizes="72px" />
         <h3>챔피언십 번호 만들기</h3>
         <p>자체 개발한 35개 필터로 정성껏 선별한 번호가 매 회차 도착해요. FULIF 2세트 · FULIF+ 10세트.</p>
+        <p className="fl-tile-note">번호 기능은 번호를 고르는 재미를 위한 것으로, 당첨 확률을 높여주지 않아요.</p>
         <Link href="/guide/numbers" className="fl-video-link">▶ 영상으로 따라 해 보기</Link>
       </article>
       <article className="fl-tile reveal">
@@ -149,6 +151,12 @@ export function PlaygroundTiles() {
         <Art name="score" sizes="72px" />
         <h3>럭키 스코어</h3>
         <p>아쉬웠던 번호는 점수로. 현금은 지급하지 않아요.</p>
+      </article>
+      <article className="fl-tile reveal">
+        <span className="fl-badge fl-badge-garden">FULIF+</span>
+        <img className="fl-tile-garden" src="/images/clover/garden-card-045.webp" alt="" width={84} height={84} loading="lazy" />
+        <h3>디지털관 · 행운의 정원</h3>
+        <p>받은 마음을 한 번 더 건네는 곳. 매주 피어나는 클로버에 이름을 담아 소중한 사람에게 건네요. 1월 31일까지는 모든 회원이 만들 수 있어요.</p>
       </article>
     </div>
   );

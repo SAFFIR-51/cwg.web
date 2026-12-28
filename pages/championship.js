@@ -223,15 +223,15 @@ export default function Championship() {
         <Head no={7} title="참여 조건과 시즌" />
         <ul className="ch-dots reveal">
           <li>챔피언십은 <b>누구나 회차당 10세트 · 번호를 사지 않아도, 구독하지 않아도</b> 같은 조건으로 참여해요</li>
-          <li><b>시즌 1은 2026년 11월 30일부터 2027년 12월 31일까지</b>예요. 분기는 1~3월 · 4~6월 · 7~9월 · 10~12월이고, 1분기는 시즌 시작일부터 3월 말까지예요</li>
+          <li><b>시즌 1은 2027년 1월 11일부터 2027년 12월 31일까지</b>예요. 분기는 1~3월 · 4~6월 · 7~9월 · 10~12월이고, 1분기는 시즌 시작일부터 3월 말까지예요</li>
           <li><b>시즌은 30주 이상, 분기는 10주 이상 참여해야 시상 대상이에요.</b> 한 주에 1세트 이상 만들면 1주 참여로 인정되고, 많이 참여할수록 좋은 주를 고를 기회가 많아져요</li>
           <li>매주 토요일 오후 8시에 번호 만들기가 마감되고, 추첨 후 채점이 끝나면 다음 회차가 열려요 (보통 오후 9시쯤)</li>
           <li>시즌이 끝나면 점수는 0점에서 다시 시작해요</li>
           <li>부정한 방법으로 얻은 점수는 인정되지 않으며, 시상이 취소될 수 있어요</li>
         </ul>
         <div className="ch-season reveal" aria-hidden="true">
-          <div className="ch-season-bar"><span className="is-first">시즌 1 · 13개월</span><span>2028 시즌 · 12개월</span></div>
-          <div className="ch-season-ticks"><span>2026.11.30</span><span>2027.12.31</span><span>2028.12.31</span></div>
+          <div className="ch-season-bar"><span className="is-first">시즌 1 · 약 12개월</span><span>2028 시즌 · 12개월</span></div>
+          <div className="ch-season-ticks"><span>2027.01.11</span><span>2027.12.31</span><span>2028.12.31</span></div>
         </div>
       </section>
 

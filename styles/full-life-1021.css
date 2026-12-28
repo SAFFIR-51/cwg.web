@@ -83,6 +83,10 @@
 .fl-badge-new { background:#fde8e8; color:#e5484d; }
 .fl-badge-plus { background:#e8f1fe; color:#3182f6; }
 .fl-badge-all { background:#e9f8ef; color:#1f9d55; }
+.fl-badge-garden { background:#e9f8ef; color:#1f9d55; }
+/* 12-28 — 카드 안 작은 초록 글씨 · 디지털관 클로버 그림 */
+.fl-tile p.fl-tile-note, .service-product .fl-tile p.fl-tile-note { margin-top:8px; font-size:13px; line-height:1.55; font-weight:600; color:#1f9d55; }
+.fl-tile > img.fl-tile-garden { object-fit:cover; border-radius:18px; }
 .fl-tile-icon { display:grid; place-items:center; width:64px; height:64px; margin-bottom:10px; border-radius:18px; background:linear-gradient(160deg,#fff3cf,#ffd76a); color:#c98a00; }
 .fl-tile-icon svg { width:32px; height:32px; }
 .fl-play > .fl-tile:last-child:nth-child(odd) { grid-column:1 / -1; }

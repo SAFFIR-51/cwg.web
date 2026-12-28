@@ -36,6 +36,8 @@ const nextConfig = {
       { source: '/terms/2026-11-23', destination: '/terms/2026-11-30', permanent: false },
       { source: '/delete-account.html', destination: '/delete-account', permanent: true },
       // 「기프티콘 잔액, 어디까지」는 ONE MORE 꿀팁 1편 02 로 합쳐졌다(2026-10-15)
+      // 12-28 1월 11일 오픈 — 연재 10편 새 주소
+      { source: '/notes/fulif-opens-november-30', destination: '/notes/fulif-opens-january-11', permanent: true },
       { source: '/notes/gifticon-balance', destination: '/notes/coupon-three-habits', permanent: false },
     ];
   },
