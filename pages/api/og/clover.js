@@ -26,16 +26,26 @@ function loadFonts() {
 // 12-28 영상 카드 이름 — 받는 화면과 같은 명조(Noto Serif KR 700). 이름 글자만 Google Fonts 에서 받아 온다.
 // 못 받으면(망 · 시간 초과) 고딕(Pretendard)으로 그린다.
 async function serifFont(text) {
+  return gfont('Noto+Serif+KR', 'Noto Serif KR', 700, text);
+}
+
+// 12-29 — 인사말이 보내는 분 언어로 들어간다. Pretendard 에 없는 일본어(가나 · 한자)는 Noto Sans JP 로 채운다
+const JP = /[\u3040-\u30ff\u3400-\u9fff]/;
+async function jpFont(text) {
+  return JP.test(text) ? gfont('Noto+Sans+JP', 'Noto Sans JP', 600, text) : null;
+}
+
+async function gfont(family, name, weight, text) {
   try {
     const css = await fetch(
-      `https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&text=${encodeURIComponent(text)}`,
+      `https://fonts.googleapis.com/css2?family=${family}:wght@${weight}&text=${encodeURIComponent(text)}`,
       { signal: AbortSignal.timeout(2500) },
     ).then((r) => (r.ok ? r.text() : ''));
     const m = /src: url\((.+?)\) format\('(?:truetype|opentype)'\)/.exec(css);
     if (!m) return null;
     const r = await fetch(m[1], { signal: AbortSignal.timeout(2500) });
     if (!r.ok) return null;
-    return { name: 'Noto Serif KR', data: await r.arrayBuffer(), weight: 700, style: 'normal' };
+    return { name, data: await r.arrayBuffer(), weight, style: 'normal' };
   } catch {
     return null;
   }
@@ -106,6 +116,7 @@ export default async function handler(req, res) {
   const still = card.still_url ? media(card.still_url) : null;
   let extraFont = null;
   if (still) extraFont = await serifFont(`${card.sender_name || ''}${SIGN_TEXT}`);
+  const jp = await jpFont(`${card.greeting || ''}${card.sender_name || ''}`);
   const dark = card.text_color === 'DARK';
   const ink = dark ? { color: '#3A2F24', textShadow: '0 0 6px rgba(255,255,255,.85)' } : { color: '#FFFFFF', textShadow: '0 2px 10px rgba(0,0,0,.5)' };
   const gt = typeof card.text_top === 'number' ? card.text_top : 0.17;
@@ -128,7 +139,7 @@ export default async function handler(req, res) {
       {dark ? (
         <div style={{ position: 'absolute', left: Math.round((W - bw) / 2), width: bw, top: Math.round(gy - z(110)), height: Math.round(ny - gy + z(175)), display: 'flex', borderRadius: z(40), background: 'rgba(255,255,255,0.62)', border: `${Math.max(1, z(2))}px solid rgba(255,255,255,0.4)`, boxShadow: '0 6px 24px rgba(0,0,0,.10)' }} />
       ) : null}
-      {lineAt(gy, gf.size, { fontFamily: 'Pretendard', fontWeight: 600, letterSpacing: gf.ls, paddingLeft: gf.ls }, card.greeting)}
+      {lineAt(gy, gf.size, { fontFamily: jp ? 'Pretendard, Noto Sans JP' : 'Pretendard', fontWeight: 600, letterSpacing: gf.ls, paddingLeft: gf.ls }, card.greeting)}
       {lineAt(ny, nf.size, { fontFamily: extraFont ? 'Noto Serif KR' : 'Pretendard', fontWeight: 700, letterSpacing: nf.ls, paddingLeft: nf.ls }, card.sender_name)}
       {save ? signature(dark, extraFont ? 'Noto Serif KR' : 'Pretendard', W, H) : null}
     </div>
@@ -156,7 +167,7 @@ export default async function handler(req, res) {
         {cardBox}
       </div>
     ) : cardBox,
-    { width: OW, height: OH, fonts: extraFont ? [...loadFonts(), extraFont] : loadFonts() },
+    { width: OW, height: OH, fonts: [...loadFonts(), ...(extraFont ? [extraFont] : []), ...(jp ? [jp] : [])] },
   );
   let buf = Buffer.from(await img.arrayBuffer());
   if (save) {
