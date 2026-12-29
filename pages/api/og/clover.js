@@ -170,16 +170,19 @@ export default async function handler(req, res) {
     { width: OW, height: OH, fonts: [...loadFonts(), ...(extraFont ? [extraFont] : []), ...(jp ? [jp] : [])] },
   );
   let buf = Buffer.from(await img.arrayBuffer());
-  if (save) {
-    // JPG 로 — sharp 를 못 쓰면(빌드 환경) PNG 그대로
-    let type = 'image/png';
-    let ext = 'png';
+  // 12-29 카톡에 그림이 안 나오던 것 — 카톡용도 PNG 3MB 로 보내 카카오가 받다 말았다. JPG(약 0.3MB)로
+  let type = 'image/png';
+  let ext = 'png';
+  if (save || kakao) {
+    // sharp 를 못 쓰면(빌드 환경) PNG 그대로
     try {
       const sharp = (await import('sharp')).default;
-      buf = await sharp(buf).jpeg({ quality: 90, mozjpeg: true }).toBuffer();
+      buf = await sharp(buf).jpeg({ quality: save ? 90 : 84, mozjpeg: true }).toBuffer();
       type = 'image/jpeg';
       ext = 'jpg';
     } catch {}
+  }
+  if (save) {
     res.setHeader('Content-Type', type);
     const name = `풀리프 행운의 정원 카드.${ext}`;
     if (req.query.dl === '1') res.setHeader('Content-Disposition', `attachment; filename="fulif-clover.${ext}"; filename*=UTF-8''${encodeURIComponent(name)}`);
@@ -187,7 +190,7 @@ export default async function handler(req, res) {
     res.status(200).send(buf);
     return;
   }
-  res.setHeader('Content-Type', 'image/png');
+  res.setHeader('Content-Type', type);
   // 카드는 만든 순간 그대로라 오래 두어도 된다
   // 명조를 못 받아 Pretendard 로 그린 그림은 짧게만 둔다 — 다음 요청에서 다시 그린다
   res.setHeader('Cache-Control', still && !extraFont

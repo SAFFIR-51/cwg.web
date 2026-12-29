@@ -220,6 +220,25 @@ function lineTops(card) {
   return [g, n];
 }
 
+// 2/1 0시(KST)부터 행운의 정원은 FULIF+ 회원 전용 — 받는 화면 버튼 아래 안내도 저절로 바뀐다(12-29 추가 9).
+// 날짜는 서버(open_all_until, 그날 23:59:59 까지 모두)가 주고, 없으면 1/31.
+function isPlusOnly(card, now = Date.now()) {
+  const until = (card && card.open_all_until) || '2027-01-31';
+  return now > Date.parse(`${until}T23:59:59.999+09:00`);
+}
+
+// 인사말 · 이름 한 쌍의 짧은 표시 — 바꿔 다시 건넨 카드가 옛 그림(캐시)을 받지 않게 그림 주소에 붙인다.
+// 앱 cloverTextKey(FNV-1a)와 같은 값
+function textKey(name, greeting) {
+  let h = 0x811c9dc5;
+  const str = `${name || ''}\u0000${greeting || ''}`;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(36);
+}
+
 function VideoCard({ card, code }) {
   const boxRef = useRef(null);
   const videoRef = useRef(null);
@@ -232,7 +251,11 @@ function VideoCard({ card, code }) {
   const [toast, setToast] = useState('');
   const panelRef = useRef(null);
   const [panelH, setPanelH] = useState(0);
-  const saveUrl = `/api/og/clover?code=${code}&v=save`;
+  const saveUrl = `/api/og/clover?code=${code}&v=save&s=${textKey(card.sender_name, card.greeting)}`;
+  const [plusOnly, setPlusOnly] = useState(() => isPlusOnly(card));
+  useEffect(() => {
+    setPlusOnly(isPlusOnly(card));
+  }, [card]);
 
   // 화면(카드 칸) 크기
   useEffect(() => {
@@ -345,6 +368,11 @@ function VideoCard({ card, code }) {
 
   const sendMine = (e) => {
     e.stopPropagation();
+    // 12-29 추가 10 — 앱이 없어 스토어로 가도, 가입 뒤 바로 행운의 정원으로 가게 눌렀다는 것만 남긴다
+    // (서버는 접속 주소 해시만 1시간 · 앱이 한 번 찾으면 지운다)
+    try {
+      fetch(`${API}/api/v1/public/clover/intent`, { method: 'POST', keepalive: true }).catch(() => {});
+    } catch {}
     openInApp('/clover');
   };
 
@@ -463,7 +491,9 @@ function VideoCard({ card, code }) {
                 나도 행운 건네기 ›
               </button>
             </div>
-            <p className="mt-3 text-[13px] text-[#8B95A1]">풀리프 앱에서 매주 새로운 클로버를 건넬 수 있어요</p>
+            <p className="mt-3 text-[13px] text-[#8B95A1]">{plusOnly
+              ? 'FULIF+ 회원은 매주 내 이름으로 클로버를 건넬 수 있어요'
+              : '풀리프 회원이면 누구나 내 이름으로 건넬 수 있어요 · 1월 31일까지'}</p>
           </div>
           {saveView && (
             <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-black/90 p-6" onClick={(e) => { e.stopPropagation(); setSaveView(false); }}>
@@ -545,7 +575,7 @@ export default function CloverCard({ card, code }) {
         <meta property="og:description" content={card.greeting} />
         {/* 부품 조합 카드는 배경만으론 클로버가 안 보인다 — 겹친 그림(글자 포함)을 미리보기로 */}
         {/* 12-25 — 미리보기는 4:5 카톡용(카드 전체가 보이게). 길게 눌러 저장은 9:16 완성 그림 그대로 */}
-        <meta property="og:image" content={`${SITE_URL}${full}&v=kakao`} />
+        <meta property="og:image" content={`${SITE_URL}${full}&v=kakao&s=${textKey(card.sender_name, card.greeting)}`} />
         <meta property="og:image:width" content="1080" />
         <meta property="og:image:height" content="1350" />
         <meta name="theme-color" content="#0B1324" />
