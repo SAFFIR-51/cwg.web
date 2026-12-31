@@ -19,13 +19,15 @@ const BENEFITS = [
   ['매 회차 풀리프 제공 번호', '2세트', '10세트'],
   ['구독 감사 포인트', '–', '500P', 'FULIF+ 결제한 달마다 구독 감사 500P'],
   ['광고 보고 포인트 받기', '하루 5회', '하루 10회', '낙첨 번호 등록 때 보는 광고는 이 횟수에 들어가지 않아요'],
-  ['브랜드데이 쿠폰 · 제품 교환', '4,500P', '3,600P', 'FULIF+는 20% 적은 포인트로 교환 · 1,500원 쿠폰 기준'],
+  // 12-31 내 포인트 · 행운 건네기 13 — 그대로 + 한 줄(행운의 정원 300P)
+  ['브랜드데이 쿠폰 · 제품 교환', '4,500P', '3,600P', ['FULIF+는 20% 적은 포인트로 교환 · 1,500원 쿠폰 기준', '행운의 정원에서 300P로 행운을 건넬 수도 있어요 (FULIF 회원 · 한 달에 한 번)']],
   ['럭키 스코어 이용', '–', '✓'],
   ['구독 회원 전용 월간 리포트', '–', '✓', '럭키 스코어 흐름, 넘버 센스 기록, 포인트 · 기부 내역, 그리고 나의 ONE MORE 지수까지'],
   ['FOUND 생활권 저장', '1곳', '2곳', '집 · 자주 가는 곳, 두 곳의 새 혜택을 함께 찾아 드려요'],
   // 12-28 1월 11일 오픈 적용안 W3 — 끝은 쌓이는 것(활동 포인트) → 전용 공간(디지털관) → 공정함(응모권 확률)
   ['활동 포인트', '기본', '1.2배', '창립 회원(1월 31일까지 연간으로 시작)은 1년간 1.5배'],
-  ['FULIF+ 디지털관 · 행운의 정원', '–', '✓', '매주 새로운 클로버 · 1월 31일까지는 모든 회원이 만들 수 있어요'],
+  // 12-31 내 포인트 · 행운 건네기 13 — FULIF 「월 1회 · 300P」 / FULIF+ 「매주 무료」
+  ['FULIF+ 디지털관 · 행운의 정원', '월 1회 · 300P', '매주 무료', '1월 31일까지는 모든 회원 무료'],
   ['응모권 1개의 확률', '같아요', '같아요'],
 ];
 
@@ -42,7 +44,7 @@ export default function Membership() {
     <MemberPlans id="plans" className="member-single-plan" />
     <Section id="member-benefits">
       <SectionHead title={'FULIF+가 되면\n이렇게 달라져요'} />
-      <div className="member-compare mt-10 overflow-hidden rounded-3xl bg-panel"><table className="w-full text-[15px]"><caption className="sr-only">FULIF 등록 회원과 FULIF+ 구독 회원 기능 비교</caption><thead><tr className="border-b border-hair"><th scope="col" className="px-5 py-4 text-left font-semibold text-muted"><span className="sr-only">기능</span></th><th scope="col" className="whitespace-nowrap px-3 py-4 text-center"><p className="font-bold">FULIF</p><p className="text-[13px] font-medium text-dim">등록 회원</p></th><th scope="col" className="is-plus whitespace-nowrap px-3 py-4 text-center text-blue"><p className="font-bold">FULIF+</p><p className="text-[13px] font-medium">구독 회원</p></th></tr></thead><tbody>{BENEFITS.map(([label,a,b,sub,href],i)=><tr key={label} className={`border-b border-hair last:border-0 ${i % 2 === 0 ? 'is-highlight' : ''}`}><th scope="row" className="px-5 py-3.5 text-left font-medium">{label}{sub && <small>{sub}</small>}{href && <Link href={href} className="member-row-link">챔피언십 자세히 보기 ›</Link>}</th><td className="px-3 py-3.5 text-center text-sub">{mark(a)}</td><td className="is-plus px-3 py-3.5 text-center font-semibold text-blue">{mark(b)}</td></tr>)}</tbody></table></div>
+      <div className="member-compare mt-10 overflow-hidden rounded-3xl bg-panel"><table className="w-full text-[15px]"><caption className="sr-only">FULIF 등록 회원과 FULIF+ 구독 회원 기능 비교</caption><thead><tr className="border-b border-hair"><th scope="col" className="px-5 py-4 text-left font-semibold text-muted"><span className="sr-only">기능</span></th><th scope="col" className="whitespace-nowrap px-3 py-4 text-center"><p className="font-bold">FULIF</p><p className="text-[13px] font-medium text-dim">등록 회원</p></th><th scope="col" className="is-plus whitespace-nowrap px-3 py-4 text-center text-blue"><p className="font-bold">FULIF+</p><p className="text-[13px] font-medium">구독 회원</p></th></tr></thead><tbody>{BENEFITS.map(([label,a,b,sub,href],i)=><tr key={label} className={`border-b border-hair last:border-0 ${i % 2 === 0 ? 'is-highlight' : ''}`}><th scope="row" className="px-5 py-3.5 text-left font-medium">{label}{sub && (Array.isArray(sub) ? sub : [sub]).map((x) => <small key={x}>{x}</small>)}{href && <Link href={href} className="member-row-link">챔피언십 자세히 보기 ›</Link>}</th><td className="px-3 py-3.5 text-center text-sub">{mark(a)}</td><td className="is-plus px-3 py-3.5 text-center font-semibold text-blue">{mark(b)}</td></tr>)}</tbody></table></div>
       <Fine className="mt-4">FULIF+ 혜택은 계속 늘어나요.</Fine>
     </Section>
     <Section tone="gray" id="trial">

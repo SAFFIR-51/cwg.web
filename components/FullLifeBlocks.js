@@ -156,7 +156,7 @@ export function PlaygroundTiles() {
         <span className="fl-badge fl-badge-garden">FULIF+</span>
         <img className="fl-tile-garden" src="/images/clover/garden-card-045.webp" alt="" width={84} height={84} loading="lazy" />
         <h3>디지털관 · 행운의 정원</h3>
-        <p>받은 마음을 한 번 더 건네는 곳. 매주 피어나는 클로버에 이름을 담아 소중한 사람에게 건네요. 1월 31일까지는 모든 회원이 만들 수 있어요.</p>
+        <p>받은 마음을 한 번 더 건네는 곳. 매주 피어나는 클로버에 이름을 담아 소중한 사람에게 건네요. FULIF+ 회원은 매주, FULIF 회원은 한 달에 한 번 300P로 건넬 수 있어요. 1월 31일까지는 모든 회원 무료예요.</p>
       </article>
     </div>
   );

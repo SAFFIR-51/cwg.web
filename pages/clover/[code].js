@@ -492,7 +492,8 @@ function VideoCard({ card, code }) {
               </button>
             </div>
             <p className="mt-3 text-[13px] text-[#8B95A1]">{plusOnly
-              ? 'FULIF+ 회원은 매주 내 이름으로 클로버를 건넬 수 있어요'
+              // 12-31 내 포인트 · 행운 건네기 12 — 2월 1일부터(추가 적용안 9번 문구를 바꾼다)
+              ? '풀리프 회원은 한 달에 한 번, FULIF+ 회원은 매주 건넬 수 있어요'
               : '풀리프 회원이면 누구나 내 이름으로 건넬 수 있어요 · 1월 31일까지'}</p>
           </div>
           {saveView && (
